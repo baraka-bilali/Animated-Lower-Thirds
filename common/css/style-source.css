@@ -59,6 +59,27 @@ body {
 	justify-content: center;
 }
 
+/*********************************
+**	  STAGE 1920 x 1080			**
+**********************************
+Tout l'affichage est dessiné sur un canevas de 1920px de large (comme
+hallelcast-lyrics). Le JS le met à l'échelle de façon uniforme pour remplir
+la source navigateur d'OBS (largeur / 1920) et ajuste sa hauteur : sur une
+source 16:9 (1920x1080 recommandé) on obtient exactement 1920x1080, sans
+déformation, et les positions haut / milieu / bas restent collées aux bords.
+*/
+#stage {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1920px;
+	height: 1080px;
+	transform-origin: 0 0;
+	overflow: hidden;
+	display: flex;
+	justify-content: center;
+}
+
 /****************************
 ** Style 1 Animation: Left **
 ****************************/
@@ -491,7 +512,7 @@ body {
     align-items: center;
     justify-content: center;
     position: absolute;
-    transition: left 0.1s, bottom 0.1s, right 0.1s;
+    transition: left 0.1s, bottom 0.1s, right 0.1s, top 0.1s;
     transform: scale(0.6);
     transform-origin: bottom left;
 }
@@ -573,6 +594,32 @@ body {
 }
 #lower-third-4.center{
 	bottom: var(--alt-4-margin-v);
+}
+
+/*********************************
+**	  VERTICAL POSITION (TV)	**
+**********************************
+Classe vpos-top | vpos-middle | vpos-bottom posée par le JS en plus de
+left | center | right. Combinaisons proposées par le panneau :
+haut gauche/droite, milieu gauche/droite, bas gauche/centre/droite.
+(bas = comportement d'origine, ne change rien)
+*/
+.alt.vpos-top { transform-origin: top left; }
+.alt.vpos-top.right { transform-origin: top right; }
+.alt.vpos-top.center { transform-origin: top center; }
+
+.alt.vpos-middle { transform-origin: left center; }
+.alt.vpos-middle.right { transform-origin: right center; }
+.alt.vpos-middle.center { transform-origin: center center; }
+
+#lower-third-1.alt.vpos-top { top: var(--alt-1-margin-v); bottom: auto; }
+#lower-third-2.alt.vpos-top { top: var(--alt-2-margin-v); bottom: auto; }
+
+#lower-third-1.alt.vpos-middle,
+#lower-third-2.alt.vpos-middle {
+	top: 50%;
+	bottom: auto;
+	transform: translateY(-50%) scale(0.6);
 }
 
 .hide-anim {
@@ -1242,17 +1289,22 @@ body {
 } */
 
 /*********************************
-**		DATE DISPLAY - RIGHT	**
-*********************************/
+**		DATE DISPLAY			**
+**********************************
+Positions TV (coins uniquement) : date-pos-top-left | top-right |
+bottom-left | bottom-right (défaut). Jamais au centre.
+Le glissement d'entrée / sortie vient du côté où se trouve la date.
+*/
 
 .date-overlay {
-	position: fixed;
-	bottom: 1.5rem;
-	right: 1.5rem;
+	--date-from: 100%;
+	position: absolute;
+	bottom: var(--date-margin-v, 4rem);
+	right: var(--date-margin-h, 4rem);
 	z-index: 1000;
 	font-family: var(--date-font);
 	font-size: var(--date-size);
-	color: #FFFFFF !important;
+	color: var(--date-color);
 	background: var(--date-background-color);
 	padding: 0.8em 1em;
 	border-radius: 0;
@@ -1262,10 +1314,35 @@ body {
 	line-height: 1.4;
 }
 
+.date-overlay.date-pos-bottom-right {
+	top: auto; bottom: var(--date-margin-v, 4rem);
+	left: auto; right: var(--date-margin-h, 4rem);
+	text-align: right;
+	--date-from: 100%;
+}
+.date-overlay.date-pos-bottom-left {
+	top: auto; bottom: var(--date-margin-v, 4rem);
+	left: var(--date-margin-h, 4rem); right: auto;
+	text-align: left;
+	--date-from: -100%;
+}
+.date-overlay.date-pos-top-right {
+	top: var(--date-margin-v, 4rem); bottom: auto;
+	left: auto; right: var(--date-margin-h, 4rem);
+	text-align: right;
+	--date-from: 100%;
+}
+.date-overlay.date-pos-top-left {
+	top: var(--date-margin-v, 4rem); bottom: auto;
+	left: var(--date-margin-h, 4rem); right: auto;
+	text-align: left;
+	--date-from: -100%;
+}
+
 .date-overlay.hide-anim {
 	opacity: 0;
 	visibility: hidden;
-	transform: translateX(100%);
+	transform: translateX(var(--date-from));
 }
 
 .date-overlay.animation-in {
@@ -1280,7 +1357,7 @@ body {
 @keyframes date-slide-in {
 	0% {
 		opacity: 0;
-		transform: translateX(100%);
+		transform: translateX(var(--date-from));
 	}
 	100% {
 		opacity: 1;
@@ -1295,26 +1372,187 @@ body {
 	}
 	100% {
 		opacity: 0;
-		transform: translateX(100%);
+		transform: translateX(var(--date-from));
 	}
 }
 
 #date-text {
 	line-height: 1.4;
-	color: #FFFFFF !important;
+	color: inherit;
 }
 
-#date-text .date-label {
-	font-size: 0.85em;
-	opacity: 0.9;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-	color: #FFFFFF !important;
+/*********************************
+**	  TRANSITIONS D'ENTRÉE / SORTIE	**
+**********************************
+Réglables séparément pour chaque titre (listes "Entrée" et "Sortie" du panneau).
+Classes posées par le JS sur #lower-third-N :
+  fxin-<nom>   fxout-<nom>      nom de la transition choisie
+  fx-in-custom fx-out-custom    présentes dès que ce n'est pas "classic"
+"classic" = animation d'origine (glissement des éléments un par un, la sortie
+est l'entrée à l'envers). Les autres animent le bandeau entier avec les
+propriétés individuelles translate / scale (elles se combinent avec le
+transform: scale(0.6) du bandeau, sans le remplacer).
+*/
+#lower-third-1.alt { --fx-time: clamp(0.4s, calc(var(--alt-1-animation-time) * 0.3), 2s); }
+#lower-third-2.alt { --fx-time: clamp(0.4s, calc(var(--alt-2-animation-time) * 0.3), 2s); }
+
+.alt {
+	--fx-ease-in: cubic-bezier(0.19, 0.76, 0.32, 1);
+	--fx-ease-out: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+	--fx-slide: -150% 0;
+	--wipe-hidden: inset(-120px 100% -120px -120px);
+}
+.alt.right  { --fx-slide: 150% 0; --wipe-hidden: inset(-120px -120px -120px 100%); }
+.alt.center { --fx-slide: 0 160%; --wipe-hidden: inset(-120px 50% -120px 50%); }
+
+/* Une transition personnalisée remplace l'animation d'origine des éléments */
+.alt.animation-in.fx-in-custom div,
+.alt.animation-in.fx-in-custom img,
+.alt.animation-out.fx-out-custom div,
+.alt.animation-out.fx-out-custom img {
+	animation-name: none !important;
+}
+/* Sans l'animation d'origine, le fond doit déjà avoir sa largeur finale */
+.alt.style-1.animation-in.fx-in-custom > .graph-2,
+.alt.style-1.animation-out.fx-out-custom > .graph-2 { width: calc(100% + 2em); }
+.alt.style-3.animation-in.fx-in-custom > .graph-2,
+.alt.style-3.animation-out.fx-out-custom > .graph-2 { width: calc(100% - 1em); }
+
+/* ---- Entrées (l'état final est l'état normal du bandeau) ---- */
+@keyframes fx-in-fade     { from { opacity: 0; } }
+@keyframes fx-in-rise     { from { opacity: 0; translate: 0 70px; } }
+@keyframes fx-in-drop     { from { opacity: 0; translate: 0 -70px; } }
+@keyframes fx-in-slide    { from { opacity: 0; translate: var(--fx-slide); } }
+@keyframes fx-in-wipe     { from { clip-path: var(--wipe-hidden); } to { clip-path: inset(-120px -120px -120px -120px); } }
+@keyframes fx-in-zoom     { from { opacity: 0; scale: 0.7; } }
+@keyframes fx-in-bounce   { from { opacity: 0; scale: 0.4; } }
+@keyframes fx-in-blur     { from { opacity: 0; filter: blur(24px); } }
+@keyframes fx-in-tracking { from { opacity: 0; letter-spacing: 0.5em; } }
+@keyframes fx-type-in     { from { clip-path: inset(-0.3em 100% -0.3em -0.3em); } to { clip-path: inset(-0.3em -0.3em -0.3em -0.3em); } }
+
+.alt.animation-in.fxin-fade     { animation: fx-in-fade     var(--fx-time) var(--fx-ease-in) backwards; }
+.alt.animation-in.fxin-rise     { animation: fx-in-rise     var(--fx-time) var(--fx-ease-in) backwards; }
+.alt.animation-in.fxin-drop     { animation: fx-in-drop     var(--fx-time) var(--fx-ease-in) backwards; }
+.alt.animation-in.fxin-slide    { animation: fx-in-slide    var(--fx-time) var(--fx-ease-in) backwards; }
+.alt.animation-in.fxin-wipe     { animation: fx-in-wipe     var(--fx-time) var(--fx-ease-in) backwards; }
+.alt.animation-in.fxin-zoom     { animation: fx-in-zoom     var(--fx-time) var(--fx-ease-in) backwards; }
+.alt.animation-in.fxin-bounce   { animation: fx-in-bounce   calc(var(--fx-time) * 1.2) cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.alt.animation-in.fxin-blur     { animation: fx-in-blur     var(--fx-time) var(--fx-ease-in) backwards; }
+.alt.animation-in.fxin-tracking { animation: fx-in-tracking calc(var(--fx-time) * 1.3) var(--fx-ease-in) backwards; }
+/* Machine à écrire : le bandeau apparaît vite, puis le nom et l'info s'écrivent lettre par lettre */
+.alt.animation-in.fxin-typewriter { animation: fx-in-fade calc(var(--fx-time) * 0.4) ease-out backwards; }
+.alt.animation-in.fxin-typewriter > .text-content > .text-mask > div {
+	animation: fx-type-in calc(var(--fx-time) * 1.1) steps(22, end) calc(var(--fx-time) * 0.3) backwards !important;
+}
+.alt.animation-in.fxin-typewriter > .text-content > .text-mask:nth-child(2) > div {
+	animation-delay: calc(var(--fx-time) * 0.85) !important;
 }
 
-#date-text .date-value {
-	font-size: 1.1em;
-	font-weight: 600;
-	letter-spacing: 0.02em;
-	color: #FFFFFF !important;
+/* ---- Sorties (l'état final reste caché) ---- */
+@keyframes fx-out-fade     { to { opacity: 0; } }
+@keyframes fx-out-rise     { to { opacity: 0; translate: 0 -70px; } }
+@keyframes fx-out-drop     { to { opacity: 0; translate: 0 70px; } }
+@keyframes fx-out-slide    { to { opacity: 0; translate: var(--fx-slide); } }
+@keyframes fx-out-wipe     { from { clip-path: inset(-120px -120px -120px -120px); } to { clip-path: var(--wipe-hidden); } }
+@keyframes fx-out-zoom     { to { opacity: 0; scale: 0.7; } }
+@keyframes fx-out-bounce   { 30% { scale: 1.08; } to { opacity: 0; scale: 0.4; } }
+@keyframes fx-out-blur     { to { opacity: 0; filter: blur(24px); } }
+@keyframes fx-out-tracking { to { opacity: 0; letter-spacing: 0.5em; } }
+@keyframes fx-type-out     { from { clip-path: inset(-0.3em -0.3em -0.3em -0.3em); } to { clip-path: inset(-0.3em 100% -0.3em -0.3em); } }
+
+.alt.animation-out.fxout-fade     { animation: fx-out-fade     var(--fx-time) var(--fx-ease-out) forwards; }
+.alt.animation-out.fxout-rise     { animation: fx-out-rise     var(--fx-time) var(--fx-ease-out) forwards; }
+.alt.animation-out.fxout-drop     { animation: fx-out-drop     var(--fx-time) var(--fx-ease-out) forwards; }
+.alt.animation-out.fxout-slide    { animation: fx-out-slide    var(--fx-time) var(--fx-ease-out) forwards; }
+.alt.animation-out.fxout-wipe     { animation: fx-out-wipe     var(--fx-time) var(--fx-ease-out) forwards; }
+.alt.animation-out.fxout-zoom     { animation: fx-out-zoom     var(--fx-time) var(--fx-ease-out) forwards; }
+.alt.animation-out.fxout-bounce   { animation: fx-out-bounce   calc(var(--fx-time) * 1.1) ease-in forwards; }
+.alt.animation-out.fxout-blur     { animation: fx-out-blur     var(--fx-time) var(--fx-ease-out) forwards; }
+.alt.animation-out.fxout-tracking { animation: fx-out-tracking calc(var(--fx-time) * 1.2) var(--fx-ease-out) forwards; }
+/* Machine à écrire : le texte s'efface lettre par lettre, puis le bandeau disparaît */
+.alt.animation-out.fxout-typewriter { animation: fx-out-fade calc(var(--fx-time) * 0.4) ease-in calc(var(--fx-time) * 0.9) forwards; }
+.alt.animation-out.fxout-typewriter > .text-content > .text-mask > div {
+	animation: fx-type-out calc(var(--fx-time) * 0.9) steps(22, end) forwards !important;
 }
+
+/*********************************
+**	  DATE : PRÉSENTATIONS		**
+**********************************
+Classe date-layout-<line|stack|calendar|tag|plain> posée par le JS.
+Couleurs : texte = --date-color, fond = --date-background-color,
+accent = --date-accent (--date-accent-ink = texte lisible sur l'accent).
+date-bg-clear : fond transparent, on ajoute une ombre légère pour la lisibilité.
+*/
+:root {
+	--date-accent: #D54141;
+	--date-accent-ink: #FFFFFF;
+}
+.date-overlay { border-radius: 0.3em; }
+.date-overlay.date-bg-clear { text-shadow: 0 0.06em 0.22em rgba(0, 0, 0, 0.6); }
+.date-overlay .d-label { color: inherit; }
+.date-overlay .d-val { color: inherit; }
+
+/* Barre d'accent sur le bord extérieur (une ligne, deux lignes, date seule) */
+.date-overlay.date-layout-line::before,
+.date-overlay.date-layout-stack::before {
+	content: "";
+	position: absolute;
+	top: 0.5em;
+	bottom: 0.5em;
+	width: 0.22em;
+	background: var(--date-accent);
+	left: 0;
+}
+.date-overlay.date-layout-line.date-pos-top-right::before,
+.date-overlay.date-layout-line.date-pos-bottom-right::before,
+.date-overlay.date-layout-stack.date-pos-top-right::before,
+.date-overlay.date-layout-stack.date-pos-bottom-right::before { left: auto; right: 0; }
+.date-overlay.date-layout-line.date-pos-top-left,
+.date-overlay.date-layout-line.date-pos-bottom-left,
+.date-overlay.date-layout-stack.date-pos-top-left,
+.date-overlay.date-layout-stack.date-pos-bottom-left { padding-left: 1.3em; }
+.date-overlay.date-layout-line.date-pos-top-right,
+.date-overlay.date-layout-line.date-pos-bottom-right,
+.date-overlay.date-layout-stack.date-pos-top-right,
+.date-overlay.date-layout-stack.date-pos-bottom-right { padding-right: 1.3em; }
+
+/* Une ligne : "Service de Prière du 03/12/2026" */
+.date-layout-line #date-text { display: flex; align-items: baseline; gap: 0.35em; }
+.date-layout-line .d-conn { opacity: 0.8; }
+.date-layout-line .d-val { font-weight: 700; }
+
+/* Deux lignes : libellé en accent, date dessous */
+.date-layout-stack #date-text { display: flex; flex-direction: column; gap: 0.1em; }
+.date-layout-stack .d-label { color: var(--date-accent); font-size: 0.78em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.date-layout-stack .d-val { font-size: 1.1em; font-weight: 600; letter-spacing: 0.02em; }
+
+/* Calendrier : tuile jour / mois + libellé */
+.date-overlay.date-layout-calendar { padding: 0.45em 0.9em 0.45em 0.45em; }
+.date-overlay.date-layout-calendar.date-pos-top-right,
+.date-overlay.date-layout-calendar.date-pos-bottom-right { padding: 0.45em 0.45em 0.45em 0.9em; }
+.date-layout-calendar #date-text { display: flex; align-items: center; gap: 0.7em; }
+.date-layout-calendar.date-pos-top-right #date-text,
+.date-layout-calendar.date-pos-bottom-right #date-text { flex-direction: row-reverse; }
+.d-cal {
+	display: flex; flex-direction: column; align-items: stretch; text-align: center;
+	min-width: 2.7em; border-radius: 0.25em; overflow: hidden;
+	background: rgba(255, 255, 255, 0.97); color: #17130F; text-shadow: none;
+	box-shadow: 0 0.1em 0.35em rgba(0, 0, 0, 0.4);
+}
+.d-cal-month { background: var(--date-accent); color: var(--date-accent-ink); font-size: 0.6em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.3em 0.4em; }
+.d-cal-day { font-size: 1.55em; font-weight: 800; line-height: 1.1; padding: 0.05em 0.3em 0.1em; }
+.d-cal-text { display: flex; flex-direction: column; gap: 0.12em; }
+.date-layout-calendar .d-label { font-size: 0.78em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; }
+.date-layout-calendar .d-val { font-weight: 600; }
+
+/* Pastille : libellé sur fond accent, date à côté */
+.date-overlay.date-layout-tag { padding: 0; overflow: hidden; }
+.date-layout-tag #date-text { display: flex; align-items: stretch; }
+.date-layout-tag.date-pos-top-right #date-text,
+.date-layout-tag.date-pos-bottom-right #date-text { flex-direction: row-reverse; }
+.d-tag { display: flex; align-items: center; background: var(--date-accent); color: var(--date-accent-ink); text-shadow: none; padding: 0.55em 0.9em; font-size: 0.8em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.date-layout-tag .d-val { display: flex; align-items: center; padding: 0.55em 1em; font-weight: 600; }
+
+/* Date seule : soulignée par l'accent */
+.date-overlay.date-layout-plain { padding: 0.5em 0.3em; }
+.date-layout-plain .d-val { display: inline-block; font-weight: 700; letter-spacing: 0.03em; padding-bottom: 0.18em; border-bottom: 0.14em solid var(--date-accent); }

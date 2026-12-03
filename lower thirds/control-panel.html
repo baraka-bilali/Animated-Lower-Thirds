@@ -12,6 +12,7 @@
 		<script src="../common/js/jquery.js"></script>
 		<script src="../common/js/jscolor.js"></script>
 		<script src="../common/js/hotkeys.js"></script>
+		<script src="../common/js/themes.js"></script>
 		<script src="../common/js/jquery-ui.js"></script>
 	</head>
 	<body class="lower-thirds-panel panel">
@@ -117,6 +118,17 @@
 				</div>
 			</div>
 
+			<div id="theme-picker">
+				<div class="theme-header">Thèmes d'affiche</div>
+				<div id="theme-chips"></div>
+				<div class="theme-targets">
+					<span>Appliquer à :</span>
+					<label><input type="checkbox" id="theme-target-1" checked> Titre 1</label>
+					<label><input type="checkbox" id="theme-target-2" checked> Titre 2</label>
+					<label><input type="checkbox" id="theme-target-date" checked> Date</label>
+				</div>
+			</div>
+
 			<div id="sortable">
 				<div class="sortees" id="alt_1"> <!--// Lower Third 1//-->
 					<div id="alt-1-config-content">
@@ -135,15 +147,18 @@
 						<label class="accordion"></label>
 						<div class="hidable">
 							<div class="grid-container">
-								<div class="grid-row">
+								<div class="grid-row pos-row">
 									<div>
-										<div class="align-toggle">
-										<input class="radio-storable" id="alt-1-align-left" name="alt-1-align" type="radio" value="left" checked/>
-										<label for="alt-1-align-left" onclick=""><div class="icon icon-aling-left"></div></label>
-										<input class="radio-storable" id="alt-1-align-center" name="alt-1-align" type="radio" value="center" />
-										<label for="alt-1-align-center" onclick=""><div class="icon icon-aling-center"></div></label>
-										<input class="radio-storable" id="alt-1-align-right" name="alt-1-align" type="radio" value="right" />
-										<label for="alt-1-align-right" onclick=""><div class="icon icon-aling-right"></div></label>
+										<div class="pos-grid" title="Position du titre (zones TV)">
+											<input class="radio-storable" id="alt-1-pos-top-left" name="alt-1-pos" type="radio" value="top-left"/><label for="alt-1-pos-top-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="alt-1-pos-top-right" name="alt-1-pos" type="radio" value="top-right"/><label for="alt-1-pos-top-right"></label>
+											<input class="radio-storable" id="alt-1-pos-middle-left" name="alt-1-pos" type="radio" value="middle-left"/><label for="alt-1-pos-middle-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="alt-1-pos-middle-right" name="alt-1-pos" type="radio" value="middle-right"/><label for="alt-1-pos-middle-right"></label>
+											<input class="radio-storable" id="alt-1-pos-bottom-left" name="alt-1-pos" type="radio" value="bottom-left" checked/><label for="alt-1-pos-bottom-left"></label>
+											<input class="radio-storable" id="alt-1-pos-bottom-center" name="alt-1-pos" type="radio" value="bottom-center"/><label for="alt-1-pos-bottom-center"></label>
+											<input class="radio-storable" id="alt-1-pos-bottom-right" name="alt-1-pos" type="radio" value="bottom-right"/><label for="alt-1-pos-bottom-right"></label>
 										</div>
 									</div>
 									<div>
@@ -269,6 +284,40 @@
 										</div>
 									</div>
 								</div>
+								<div class="grid-row fx-row">
+									<div class="fx-config group">
+										<div class="tool-tittle">Entrée</div>
+										<select id="alt-1-fx-in" class="storable" title="Transition d'entrée du titre">
+											<option value="classic">Classique</option>
+											<option value="fade">Fondu</option>
+											<option value="rise">Montée</option>
+											<option value="drop">Descente</option>
+											<option value="slide">Glissement</option>
+											<option value="wipe">Rideau</option>
+											<option value="zoom">Zoom</option>
+											<option value="bounce">Rebond</option>
+											<option value="blur">Flou</option>
+											<option value="tracking">Espacement</option>
+											<option value="typewriter">Machine à écrire</option>
+										</select>
+									</div>
+									<div class="fx-config group">
+										<div class="tool-tittle">Sortie</div>
+										<select id="alt-1-fx-out" class="storable" title="Transition de sortie du titre">
+											<option value="classic">Classique</option>
+											<option value="fade">Fondu</option>
+											<option value="rise">Montée</option>
+											<option value="drop">Descente</option>
+											<option value="slide">Glissement</option>
+											<option value="wipe">Rideau</option>
+											<option value="zoom">Zoom</option>
+											<option value="bounce">Rebond</option>
+											<option value="blur">Flou</option>
+											<option value="tracking">Espacement</option>
+											<option value="typewriter">Machine à écrire</option>
+										</select>
+									</div>
+								</div>
 							</div>					
 						</div>
 						<div class="first-edit-container">
@@ -371,15 +420,18 @@
 						<label class="accordion"></label>
 						<div class="hidable">
 							<div class="grid-container">
-								<div class="grid-row">
+								<div class="grid-row pos-row">
 									<div>
-										<div class="align-toggle">
-										<input class="radio-storable" id="alt-2-align-left" name="alt-2-align" type="radio" value="left" checked/>
-										<label for="alt-2-align-left" onclick=""><div class="icon icon-aling-left"></div></label>
-										<input class="radio-storable" id="alt-2-align-center" name="alt-2-align" type="radio" value="center" />
-										<label for="alt-2-align-center" onclick=""><div class="icon icon-aling-center"></div></label>
-										<input class="radio-storable" id="alt-2-align-right" name="alt-2-align" type="radio" value="right" />
-										<label for="alt-2-align-right" onclick=""><div class="icon icon-aling-right"></div></label>
+										<div class="pos-grid" title="Position du titre (zones TV)">
+											<input class="radio-storable" id="alt-2-pos-top-left" name="alt-2-pos" type="radio" value="top-left"/><label for="alt-2-pos-top-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="alt-2-pos-top-right" name="alt-2-pos" type="radio" value="top-right"/><label for="alt-2-pos-top-right"></label>
+											<input class="radio-storable" id="alt-2-pos-middle-left" name="alt-2-pos" type="radio" value="middle-left"/><label for="alt-2-pos-middle-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="alt-2-pos-middle-right" name="alt-2-pos" type="radio" value="middle-right"/><label for="alt-2-pos-middle-right"></label>
+											<input class="radio-storable" id="alt-2-pos-bottom-left" name="alt-2-pos" type="radio" value="bottom-left" checked/><label for="alt-2-pos-bottom-left"></label>
+											<input class="radio-storable" id="alt-2-pos-bottom-center" name="alt-2-pos" type="radio" value="bottom-center"/><label for="alt-2-pos-bottom-center"></label>
+											<input class="radio-storable" id="alt-2-pos-bottom-right" name="alt-2-pos" type="radio" value="bottom-right"/><label for="alt-2-pos-bottom-right"></label>
 										</div>
 									</div>
 									<div>
@@ -505,6 +557,40 @@
 										</div>
 									</div>									
 								</div>
+								<div class="grid-row fx-row">
+									<div class="fx-config group">
+										<div class="tool-tittle">Entrée</div>
+										<select id="alt-2-fx-in" class="storable" title="Transition d'entrée du titre">
+											<option value="classic">Classique</option>
+											<option value="fade">Fondu</option>
+											<option value="rise">Montée</option>
+											<option value="drop">Descente</option>
+											<option value="slide">Glissement</option>
+											<option value="wipe">Rideau</option>
+											<option value="zoom">Zoom</option>
+											<option value="bounce">Rebond</option>
+											<option value="blur">Flou</option>
+											<option value="tracking">Espacement</option>
+											<option value="typewriter">Machine à écrire</option>
+										</select>
+									</div>
+									<div class="fx-config group">
+										<div class="tool-tittle">Sortie</div>
+										<select id="alt-2-fx-out" class="storable" title="Transition de sortie du titre">
+											<option value="classic">Classique</option>
+											<option value="fade">Fondu</option>
+											<option value="rise">Montée</option>
+											<option value="drop">Descente</option>
+											<option value="slide">Glissement</option>
+											<option value="wipe">Rideau</option>
+											<option value="zoom">Zoom</option>
+											<option value="bounce">Rebond</option>
+											<option value="blur">Flou</option>
+											<option value="tracking">Espacement</option>
+											<option value="typewriter">Machine à écrire</option>
+										</select>
+									</div>
+								</div>
 							</div>					
 						</div>
 						<div class="first-edit-container">
@@ -619,6 +705,67 @@
 										</select>
 									</div>
 								</div>
+								<div class="grid-row pos-row">
+									<div>
+										<div class="pos-grid" title="Position de la date (coins uniquement)">
+											<input class="radio-storable" id="date-pos-top-left" name="date-pos" type="radio" value="top-left"/><label for="date-pos-top-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="date-pos-top-right" name="date-pos" type="radio" value="top-right"/><label for="date-pos-top-right"></label>
+											<span class="pos-off"></span>
+											<span class="pos-off"></span>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="date-pos-bottom-left" name="date-pos" type="radio" value="bottom-left"/><label for="date-pos-bottom-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="date-pos-bottom-right" name="date-pos" type="radio" value="bottom-right" checked/><label for="date-pos-bottom-right"></label>
+										</div>
+									</div>
+									<div class="margin-config group">
+										<div class="input-icon icon icon-position"></div>
+										<div class="number-input">
+												<input id="date-margin-h" class="storable" min="0" max="100" name="quantity" value="4" type="number" placeholder="4">
+												<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
+												<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
+											</div>
+										<div class="number-input input-no-icon">
+												<input id="date-margin-v" class="storable" min="0" max="100" name="quantity" value="4" type="number" placeholder="4">
+												<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
+												<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
+											</div>
+									</div>
+								</div>
+								<div class="grid-row">
+									<div class="fx-config group">
+										<div class="tool-tittle">Style</div>
+										<select id="date-layout" class="storable" title="Présentation de la date">
+											<option value="line">Une ligne</option>
+											<option value="stack">Deux lignes</option>
+											<option value="calendar">Calendrier</option>
+											<option value="tag">Pastille</option>
+											<option value="plain">Date seule</option>
+										</select>
+									</div>
+									<div class="fx-config group">
+										<div class="tool-tittle">Format</div>
+										<select id="date-format" class="storable" title="Écriture de la date">
+											<option value="num">03/12/2026</option>
+											<option value="numshort">03/12/26</option>
+											<option value="dots">03.12.2026</option>
+											<option value="long">3 décembre 2026</option>
+											<option value="longday">Jeudi 3 décembre 2026</option>
+											<option value="short">3 déc. 2026</option>
+										</select>
+									</div>
+								</div>
+								<div class="grid-row">
+									<div class="date-text-field">
+										<div class="tool-tittle">Texte</div>
+										<input class="storable" type="text" id="date-label" value="Service de Prière" placeholder="Service de Prière" title="Texte devant la date. {jour} = jour de la semaine">
+									</div>
+									<div class="date-text-field narrow">
+										<div class="tool-tittle">Lien</div>
+										<input class="storable" type="text" id="date-connector" value="du" placeholder="du" title="Mot entre le texte et la date (présentation Une ligne)">
+									</div>
+								</div>
 								<div class="grid-row">
 									<div>
 										<div class="tool-tittle">Text</div>
@@ -626,7 +773,13 @@
 									</div>
 									<div>
 										<div class="tool-tittle">Background</div>
-										<input class="storable" id="date-background-color" data-jscolor="{width:100, padding:5, borderRadius:3, borderWidth:0, controlBorderWidth:0, backgroundColor:'#1f1e1f', position:'right', shadow:true, previewSize:60}" value="#222222E6">
+										<input class="storable" id="date-background-color" data-jscolor="{width:100, padding:5, borderRadius:3, borderWidth:0, controlBorderWidth:0, backgroundColor:'#1f1e1f', position:'right', shadow:true, previewSize:60}" value="rgba(34,34,34,0)">
+									</div>
+								</div>
+								<div class="grid-row">
+									<div>
+										<div class="tool-tittle">Accent</div>
+										<input class="storable" id="date-accent-color" data-jscolor="{width:100, padding:5, borderRadius:3, borderWidth:0, controlBorderWidth:0, backgroundColor:'#1f1e1f', position:'right', shadow:true, previewSize:60}" value="#D54141">
 									</div>
 								</div>
 							</div>					
@@ -634,7 +787,7 @@
 						<div class="first-edit-container">
 							<div class="textfields-container" style="width: 100%;">
 								<div style="padding: 10px; text-align: center; color: #8A8A8A;">
-									La date s'affichera automatiquement à droite de l'écran
+									Astuce : écrivez {jour} dans le texte pour afficher le jour de la semaine. La date s'affiche dans le coin choisi.
 								</div>
 							</div>
 						</div>
@@ -1791,10 +1944,10 @@
 			function styleRestrictions() {
 				switch (alt_1_style){
 					case "1":
-						//Disable: align center | Enable: logo;
-						document.getElementById("alt-1-align-center").disabled = true;
-						if (document.getElementById("alt-1-align-center").checked){
-							$("#alt-1-align-left").prop('checked', true).change();
+						//Disable: bottom-center position | Enable: logo;
+						document.getElementById("alt-1-pos-bottom-center").disabled = true;
+						if (document.getElementById("alt-1-pos-bottom-center").checked){
+							$("#alt-1-pos-bottom-left").prop('checked', true).change();
 						}
 						document.getElementById("alt-1-logo").disabled = false;
 						document.getElementById("alt-1-logo-size").disabled = false;
@@ -1803,8 +1956,8 @@
 
 						break;
 					case "2":
-						//Disable: logo | Enable: align center;
-						document.getElementById("alt-1-align-center").disabled = false;
+						//Disable: logo | Enable: bottom-center position;
+						document.getElementById("alt-1-pos-bottom-center").disabled = false;
 						document.getElementById("alt-1-logo").disabled = true;
 						document.getElementById("alt-1-logo-size").disabled = false;
 						if (document.getElementById("alt-1-logo").checked){
@@ -1815,10 +1968,10 @@
 
 						break;
 					case "3":
-						//Disable: - | Enable: Logo, align center;
-						document.getElementById("alt-1-align-center").disabled = true;
-						if (document.getElementById("alt-1-align-center").checked){
-							$("#alt-1-align-left").prop('checked', true).change();
+						//Disable: - | Enable: Logo, bottom-center position;
+						document.getElementById("alt-1-pos-bottom-center").disabled = true;
+						if (document.getElementById("alt-1-pos-bottom-center").checked){
+							$("#alt-1-pos-bottom-left").prop('checked', true).change();
 						}
 						document.getElementById("alt-1-logo").disabled = false;
 						document.getElementById("alt-1-logo-size").disabled = true;
@@ -1831,18 +1984,18 @@
 				}
 				switch (alt_2_style){
 					case "1":
-						//Disable: align center | Enable: logo;
-						document.getElementById("alt-2-align-center").disabled = true;
-						if (document.getElementById("alt-2-align-center").checked){
-							$("#alt-2-align-left").prop('checked', true).change();
+						//Disable: bottom-center position | Enable: logo;
+						document.getElementById("alt-2-pos-bottom-center").disabled = true;
+						if (document.getElementById("alt-2-pos-bottom-center").checked){
+							$("#alt-2-pos-bottom-left").prop('checked', true).change();
 						}
 						document.getElementById("alt-2-logo").disabled = false;
 						document.getElementById("alt-2-logo-size").disabled = false;
 						$("#alt-2-style-border-color-appearance > :nth-child(3)").addClass("disabled");
 						break;
 					case "2":
-						//Disable: logo | Enable: align center;
-						document.getElementById("alt-2-align-center").disabled = false;
+						//Disable: logo | Enable: bottom-center position;
+						document.getElementById("alt-2-pos-bottom-center").disabled = false;
 						document.getElementById("alt-2-logo").disabled = true;
 						if (document.getElementById("alt-2-logo").checked){
 							$("#alt-2-logo").prop('checked', false).change();
@@ -1850,10 +2003,10 @@
 						$("#alt-2-style-border-color-appearance > :nth-child(3)").removeClass("disabled");
 						break;
 					case "3":
-						//Disable: - | Enable: Logo, align center;
-						document.getElementById("alt-2-align-center").disabled = true;
-						if (document.getElementById("alt-2-align-center").checked){
-							$("#alt-2-align-left").prop('checked', true).change();
+						//Disable: - | Enable: Logo, bottom-center position;
+						document.getElementById("alt-2-pos-bottom-center").disabled = true;
+						if (document.getElementById("alt-2-pos-bottom-center").checked){
+							$("#alt-2-pos-bottom-left").prop('checked', true).change();
 						}
 						document.getElementById("alt-2-logo").disabled = false;
 						document.getElementById("alt-2-logo-size").disabled = true;
@@ -2237,15 +2390,21 @@
 				var font_id_2 = document.getElementById("alt-2-font");
 				var alt_2_font = font_id_2.options[font_id_2.selectedIndex].value;
 
-				//Alignment of the Lower Third
-				var alt_1_align = $('input[name=alt-1-align]:checked').val();
-				if (!alt_1_align) {
-					$('#alt-1-align-left').prop('checked', true).change();
+				//Position of the Lower Third. Radio value = "<vertical>-<horizontal>" (ex: "middle-left").
+				//vertical: top | middle | bottom   horizontal (alignment): left | center | right
+				function readLowerThirdPosition(n) {
+					var pos = $('input[name=alt-' + n + '-pos]:checked').val();
+					if (!pos) {
+						$('#alt-' + n + '-pos-bottom-left').prop('checked', true).change();
+						pos = "bottom-left";
+					}
+					var parts = pos.split("-");
+					return {vpos: parts[0], align: parts[1]};
 				}
-				var alt_2_align = $('input[name=alt-2-align]:checked').val();
-				if (!alt_2_align) {
-					$('#alt-2-align-left').prop('checked', true).change();
-				}
+				var alt_1_align = readLowerThirdPosition(1).align;
+				var alt_1_vpos = readLowerThirdPosition(1).vpos;
+				var alt_2_align = readLowerThirdPosition(2).align;
+				var alt_2_vpos = readLowerThirdPosition(2).vpos;
 
 				//
 				if (global_oneshot){
@@ -2301,9 +2460,23 @@
 				var date_font_id = document.getElementById("date-font");
 				var date_font = (date_font_id && date_font_id.selectedIndex >= 0) ? date_font_id.options[date_font_id.selectedIndex].value : "Open Sans";
 				var date_color = $("#date-color").val() || "FFFFFF";
-				var date_background_color = $("#date-background-color").val() || "222222E6";
+				var date_background_color = $("#date-background-color").val() || "rgba(34,34,34,0)";
+				var date_position = $('input[name=date-pos]:checked').val() || "bottom-right";
+				var date_margin_h = parseFloat($("#date-margin-h").val());
+				if (isNaN(date_margin_h)) { date_margin_h = 4; }
+				var date_margin_v = parseFloat($("#date-margin-v").val());
+				if (isNaN(date_margin_v)) { date_margin_v = 4; }
+				var alt_1_fx_in = $("#alt-1-fx-in").val() || "classic";
+				var alt_1_fx_out = $("#alt-1-fx-out").val() || "classic";
+				var alt_2_fx_in = $("#alt-2-fx-in").val() || "classic";
+				var alt_2_fx_out = $("#alt-2-fx-out").val() || "classic";
+				var date_layout = $("#date-layout").val() || "line";
+				var date_format = $("#date-format").val() || "num";
+				var date_label = $("#date-label").val();
+				var date_connector = $("#date-connector").val();
+				var date_accent = $("#date-accent-color").val() || "#D54141";
 
-				bc.postMessage({global_animation_time, global_active_time, global_inactive_time, alt_1_switch, alt_1_style, alt_1_name, alt_1_info, alt_1_name_size, alt_1_info_size , alt_1_name_transform, alt_1_info_transform, alt_1_name_weight, alt_1_info_weight, alt_1_name_color, alt_1_info_color, alt_1_style_color_1, alt_1_style_color_2, alt_1_logo_switch, alt_1_background_switch, alt_1_shadows, alt_1_align, alt_1_size, alt_1_margin_h, alt_1_margin_v, alt_1_line_spacing, alt_1_font, alt_2_switch, alt_2_style, alt_2_name, alt_2_info, alt_2_name_size, alt_2_info_size , alt_2_name_transform, alt_2_info_transform, alt_2_name_weight, alt_2_info_weight, alt_2_name_color, alt_2_info_color, alt_2_style_color_1, alt_2_style_color_2, alt_2_logo_switch, alt_2_background_switch, alt_2_shadows, alt_2_align, alt_2_size, alt_2_margin_h, alt_2_margin_v, alt_2_line_spacing, alt_2_font, alt_1_animation_time, alt_1_active_time, alt_1_inactive_time, alt_2_animation_time, alt_2_active_time, alt_2_inactive_time, alt_1_logo_image, alt_2_logo_image, global_oneshot, alt_1_oneshot, alt_2_oneshot, alt_1_logo_size, alt_1_shadow_amount, alt_1_corners, alt_1_border_switch, alt_1_border_thickness_amount, alt_1_style_color_3, alt_1_style_color_4, alt_2_logo_size, alt_2_shadow_amount, alt_2_corners, alt_2_border_switch, alt_2_border_thickness_amount, alt_2_style_color_3, alt_2_style_color_4, alt_1_preview, alt_2_preview, date_switch, date_size, date_font, date_color, date_background_color});
+				bc.postMessage({global_animation_time, global_active_time, global_inactive_time, alt_1_switch, alt_1_style, alt_1_name, alt_1_info, alt_1_name_size, alt_1_info_size , alt_1_name_transform, alt_1_info_transform, alt_1_name_weight, alt_1_info_weight, alt_1_name_color, alt_1_info_color, alt_1_style_color_1, alt_1_style_color_2, alt_1_logo_switch, alt_1_background_switch, alt_1_shadows, alt_1_align, alt_1_vpos, alt_1_size, alt_1_margin_h, alt_1_margin_v, alt_1_line_spacing, alt_1_font, alt_2_switch, alt_2_style, alt_2_name, alt_2_info, alt_2_name_size, alt_2_info_size , alt_2_name_transform, alt_2_info_transform, alt_2_name_weight, alt_2_info_weight, alt_2_name_color, alt_2_info_color, alt_2_style_color_1, alt_2_style_color_2, alt_2_logo_switch, alt_2_background_switch, alt_2_shadows, alt_2_align, alt_2_vpos, alt_2_size, alt_2_margin_h, alt_2_margin_v, alt_2_line_spacing, alt_2_font, alt_1_animation_time, alt_1_active_time, alt_1_inactive_time, alt_2_animation_time, alt_2_active_time, alt_2_inactive_time, alt_1_logo_image, alt_2_logo_image, global_oneshot, alt_1_oneshot, alt_2_oneshot, alt_1_logo_size, alt_1_shadow_amount, alt_1_corners, alt_1_border_switch, alt_1_border_thickness_amount, alt_1_style_color_3, alt_1_style_color_4, alt_2_logo_size, alt_2_shadow_amount, alt_2_corners, alt_2_border_switch, alt_2_border_thickness_amount, alt_2_style_color_3, alt_2_style_color_4, alt_1_preview, alt_2_preview, date_switch, date_size, date_font, date_color, date_background_color, date_position, date_margin_h, date_margin_v, alt_1_fx_in, alt_1_fx_out, alt_2_fx_in, alt_2_fx_out, date_layout, date_format, date_label, date_connector, date_accent});
 			}
 
 			//Send New Fonts to source
@@ -2357,9 +2530,13 @@
 					"lock_active" : "Lock the active state: Always active.",
 					"oneshot" : "Oneshot: Turns off the LT Switch when it goes into inactive state.",
 					"preview" : "Show/hide the LT in the preview window",
-					"align_left" : "Left alignment.",
-					"align_center" : "Center alignment.",
-					"align_right" : "Right alignment.",
+					"pos_top_left" : "Top left.",
+					"pos_top_right" : "Top right.",
+					"pos_middle_left" : "Middle left.",
+					"pos_middle_right" : "Middle right.",
+					"pos_bottom_left" : "Bottom left.",
+					"pos_bottom_center" : "Bottom center (style 2 only).",
+					"pos_bottom_right" : "Bottom right.",
 					"style" : "Style: Changes the look of the LT.",
 					"size" : "Size of the LT.",
 					"margin" : "Horizontal and vertical margin.",
@@ -2398,9 +2575,10 @@
 				$("#global-oneshot, #alt-1-oneshot, #alt-2-oneshot").parent().attr("title", tooltip.oneshot);
 				
 				$("#alt-1-preview, #alt-2-preview").parent().attr("title", tooltip.preview);
-				$("#alt-1-align-left, #alt-2-align-left").next().attr("title", tooltip.align_left);
-				$("#alt-1-align-center, #alt-2-align-center").next().attr("title", tooltip.align_center);
-				$("#alt-1-align-right, #alt-2-align-right").next().attr("title", tooltip.align_right);
+				$("label[for^='alt-1-pos-'], label[for^='alt-2-pos-'], label[for^='date-pos-']").each(function(){
+					var key = "pos_" + $(this).attr("for").replace(/^(alt-\d|date)-pos-/, "").replace(/-/g, "_");
+					if (tooltip[key]) { $(this).attr("title", tooltip[key]); }
+				});
 				$("#alt-1-style, #alt-2-style").parent().parent().attr("title", tooltip.style);
 				$("#alt-1-size, #alt-2-size").parent().parent().attr("title", tooltip.size);
 				$("#alt-1-margin-h, #alt-2-margin-h").parent().parent().attr("title", tooltip.margin);
@@ -2627,8 +2805,23 @@
 				updateHotkeys();
 			}
 
+			//Old versions stored only left | center | right (always at the bottom): keep it.
+			function migrateLegacyAlignment() {
+				[1, 2].forEach(function(n){
+					if (localStorage.getItem('alt-' + n + '-pos-bottom-left') !== null) { return; }
+					['left', 'center', 'right'].forEach(function(a){
+						if (localStorage.getItem('alt-' + n + '-align-' + a) === 'true') {
+							['left', 'center', 'right'].forEach(function(b){
+								localStorage.setItem('alt-' + n + '-pos-bottom-' + b, String(a === b));
+							});
+						}
+					});
+				});
+			}
+
 			settingsTooltips();
 			loadDefaultValues();
+			migrateLegacyAlignment();
 			loadData();
 			updateCustomFontList();
 			refreshData();

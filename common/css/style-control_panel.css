@@ -189,6 +189,11 @@ body.browser-source.lower-thirds{
   overflow: hidden;
   transition: max-height 0.2s ease-out;
 }
+/* Date panel: its header is absolutely positioned, so without this the 20px
+   margin of .hidable collapses through the panel and the header overlaps the first row */
+#date-config-content {
+  display: flow-root;
+}
 #alt-1-config-content > .accordion > i.fas,
 #alt-2-config-content > .accordion > i.fas,
 #alt-3-config-content > .accordion > i.fas,
@@ -927,6 +932,133 @@ input:disabled + .icon-btn {
   /* pointer-events: none; */
   cursor: default;
 }
+/* Theme picker (common/js/themes.js) */
+#theme-picker {
+  box-sizing: border-box;
+  width: 330px;
+  margin: 5px 0 10px;
+  padding: 8px;
+  background: var(--obs-background);
+  border: var(--obs-panel-border);
+  border-radius: 3px;
+}
+#theme-picker .theme-header {
+  margin-bottom: 6px;
+  font-weight: bold;
+  color: var(--main-color);
+}
+#theme-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#theme-picker .theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 73px;
+  height: 26px;
+  margin: 0;
+  padding: 0 4px;
+  text-align: left;
+  background: var(--obs-field-background);
+  color: var(--obs-button-color);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+}
+#theme-picker .theme-chip:hover {
+  background: var(--obs-button-hover-background);
+}
+#theme-picker .theme-chip.active {
+  border-color: var(--main-color);
+}
+.theme-chip .theme-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.theme-chip .theme-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#theme-picker .theme-targets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+  color: #8A8A8A;
+}
+#theme-picker .theme-targets label {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  color: var(--main-color);
+  cursor: pointer;
+}
+#theme-picker .theme-targets input {
+  flex: none;
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+/* Position picker: mini 16:9 screen, only the TV positions are clickable */
+.pos-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 16px);
+  grid-template-rows: repeat(3, 8px);
+  gap: 2px;
+  padding: 3px;
+  margin: 0 4px;
+  vertical-align: middle;
+  background: var(--obs-field-background);
+  border: 1px solid #5a5a5a;
+  border-radius: 3px;
+}
+.pos-grid input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+}
+.pos-grid label {
+  margin: 0;
+  background: #666666;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.pos-grid label:hover {
+  background: #808080;
+}
+.pos-grid input:checked + label {
+  background: var(--main-color);
+}
+.pos-grid input:checked + label:hover {
+  background: #ffffff;
+}
+.pos-grid input:disabled + label {
+  opacity: 0.25;
+  cursor: default;
+}
+.pos-grid input:disabled + label:hover {
+  background: #666666;
+}
+/* Positions not used on TV (top/middle centre, screen centre) */
+.pos-grid .pos-off {
+  border: 1px dashed #4a4a4a;
+  border-radius: 2px;
+  opacity: 0.5;
+}
+
 .lock-input{
   position: relative;
   width: 0!important;
@@ -970,6 +1102,12 @@ select#alt-4-font {
 }
 .grid-row > div {
   display: inline-flex;
+}
+/* Row that holds a position picker: taller than the usual 23px rows */
+.grid-row.pos-row {
+  height: auto;
+  min-height: 23px;
+  align-items: center;
 }
 .grid-container * { 
  position: relative;
@@ -1531,3 +1669,25 @@ input.locked + .icon-btn {
   background: var(--obs-tab-active-background);
   border-color: var(--obs-tab-active-border);
 }
+
+/*********************************
+**   TRANSITIONS + DATE REGLAGES  **
+*********************************/
+.grid-row.fx-row { margin-top: 2px; }
+.fx-config.group { display: inline-flex; align-items: center; gap: 6px; }
+.fx-config.group .tool-tittle { margin: 0; min-width: 36px; }
+.fx-config.group select { width: 118px; }
+.date-text-field { display: inline-flex; align-items: center; gap: 6px; }
+.date-text-field .tool-tittle { margin: 0; min-width: 36px; }
+.date-text-field input[type=text] {
+  box-sizing: border-box;
+  width: 175px;
+  height: 23px;
+  padding: 0 0.5em;
+  font-size: 1em;
+  color: #d2d2d2;
+  background-color: var(--obs-field-background);
+  border: var(--obs-field-border);
+  border-radius: var(--element-radius);
+}
+.date-text-field.narrow input[type=text] { width: 64px; }

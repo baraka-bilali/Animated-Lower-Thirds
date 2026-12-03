@@ -11,6 +11,8 @@
 
  </head>
   <body class="browser-source lower-thirds">
+		<!--Canevas 1920 x 1080 (mis à l'échelle par le JS pour remplir la source OBS)-->
+		<div id="stage">
 		<!--Lower third 1-->
 		<div id="lower-third-1" class="alt left style-1 hide-anim">
 			<div id="alt-1-logo" class="logo no-logo">
@@ -45,10 +47,11 @@
 			<div class="graph-2"></div>
 		</div>
 
-		<!--Date Display - Right side-->
-		<div id="date-display" class="date-overlay hide-anim">
+		<!--Date Display - position choisie dans le panneau (coins uniquement)-->
+		<div id="date-display" class="date-overlay date-pos-bottom-right hide-anim">
 			<div id="date-text"></div>
 		</div>
+		</div><!--/#stage-->
 
 	 <script type="text/javascript">
 		//Check preview
@@ -74,6 +77,108 @@
 			document.body.classList.add('preview');
 		}
 
+		//Stage 1920 x 1080: scaled uniformly by width to fill the OBS source (no
+		//deformation). Its height follows the source, so top / middle / bottom
+		//positions stay on the edges. Preview mode is already 1920x1080 (see CSS).
+		const STAGE_DESIGN_WIDTH = 1920;
+		const STAGE_DESIGN_HEIGHT = 1080;
+
+		//The panel sends colors as "#RRGGBB", "#RRGGBBAA" or "rgba(...)". Older values had no "#".
+		function normalizeColor(c) {
+			return /^[0-9a-f]{3,8}$/i.test(c) ? "#" + c : c;
+		}
+
+		//Date display helpers ------------------------------------------------
+		const DATE_FORMATS = ["num", "numshort", "dots", "long", "longday", "short"];
+		const DATE_LAYOUTS = ["line", "stack", "calendar", "tag", "plain"];
+		const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+		const pad2 = (n) => String(n).padStart(2, "0");
+		const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+		function formatDateValue(now, fmt) {
+			const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
+			const dayText = d === 1 ? "1er" : String(d);
+			const monthLong = now.toLocaleDateString("fr-FR", { month: "long" });
+			const monthShort = now.toLocaleDateString("fr-FR", { month: "short" });
+			const weekday = cap(now.toLocaleDateString("fr-FR", { weekday: "long" }));
+			switch (fmt) {
+				case "numshort": return pad2(d) + "/" + pad2(m) + "/" + String(y).slice(2);
+				case "dots": return pad2(d) + "." + pad2(m) + "." + y;
+				case "long": return dayText + " " + monthLong + " " + y;
+				case "longday": return weekday + " " + dayText + " " + monthLong + " " + y;
+				case "short": return dayText + " " + monthShort + " " + y;
+				default: return pad2(d) + "/" + pad2(m) + "/" + y;
+			}
+		}
+
+		//Builds the inner HTML of the date from the panel settings (label, connector, format, layout)
+		function buildDateHTML(now, data) {
+			const layout = DATE_LAYOUTS.includes(data.date_layout) ? data.date_layout : "line";
+			const fmt = DATE_FORMATS.includes(data.date_format) ? data.date_format : "num";
+			const weekday = cap(now.toLocaleDateString("fr-FR", { weekday: "long" }));
+			const tokens = (t) => escapeHtml(String(t === undefined ? "" : t).replace(/\{jour\}/gi, weekday).trim());
+			const label = tokens(data.date_label === undefined ? "Service de Prière" : data.date_label);
+			const conn = tokens(data.date_connector === undefined ? "du" : data.date_connector);
+			const value = escapeHtml(formatDateValue(now, fmt));
+			const span = (cls, html) => html ? '<span class="' + cls + '">' + html + '</span>' : "";
+
+			switch (layout) {
+				case "stack":
+					return span("d-label", label) + span("d-val", value);
+				case "calendar": {
+					const month = now.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+					const sub = weekday + " · " + cap(now.toLocaleDateString("fr-FR", { month: "long" })) + " " + now.getFullYear();
+					return '<div class="d-cal"><div class="d-cal-month">' + escapeHtml(month) + '</div><div class="d-cal-day">' + now.getDate() + '</div></div>' +
+						'<div class="d-cal-text">' + span("d-label", label) + span("d-val", escapeHtml(sub)) + '</div>';
+				}
+				case "tag":
+					return span("d-tag", label) + span("d-val", value);
+				case "plain":
+					return span("d-val", value);
+				default:
+					return span("d-label", label) + span("d-conn", conn) + span("d-val", value);
+			}
+		}
+
+		//Readable text color (dark or white) on top of a given background color
+		function inkFor(color) {
+			const ctx = document.createElement("canvas").getContext("2d");
+			ctx.fillStyle = "#808080";
+			ctx.fillStyle = color;
+			const v = ctx.fillStyle;
+			let r = 128, g = 128, b = 128;
+			if (v.charAt(0) === "#") {
+				r = parseInt(v.substr(1, 2), 16); g = parseInt(v.substr(3, 2), 16); b = parseInt(v.substr(5, 2), 16);
+			} else {
+				const m = v.match(/[\d.]+/g);
+				if (m && m.length >= 3) { r = +m[0]; g = +m[1]; b = +m[2]; }
+			}
+			return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? "#17130F" : "#FFFFFF";
+		}
+
+		//True when a color is fully transparent ("rgba(...,0)", "#RRGGBB00", "transparent")
+		function isClearColor(c) {
+			return !c || c === "none" || c === "transparent" || /,\s*0(\.0+)?\s*\)$/i.test(c) || /^#?([0-9a-f]{6})00$/i.test(c);
+		}
+
+		function fitStage() {
+			const stage = document.getElementById("stage");
+			if (mode == "preview") {
+				stage.style.width = STAGE_DESIGN_WIDTH + "px";
+				stage.style.height = STAGE_DESIGN_HEIGHT + "px";
+				stage.style.transform = "none";
+				return;
+			}
+			const w = Math.max(1, window.innerWidth);
+			const h = Math.max(1, window.innerHeight);
+			const scale = w / STAGE_DESIGN_WIDTH;
+			stage.style.width = STAGE_DESIGN_WIDTH + "px";
+			stage.style.height = (h / scale) + "px";
+			stage.style.transform = "scale(" + scale + ")";
+		}
+		fitStage();
+		window.addEventListener("resize", fitStage);
+
 		const bcp = new BroadcastChannel('obs-lower-thirds-channel'); //Receives from the source
 		const bcr = new BroadcastChannel('obs-lower-thirds-channel2'); //Send to Control Panel
 		const bcf = new BroadcastChannel('obs-lower-thirds-fonts');
@@ -83,6 +188,10 @@
 
 		let alt_1_align_old = "left";
 		let alt_2_align_old = "left";
+
+		let alt_1_vpos_old = "bottom";
+		let alt_2_vpos_old = "bottom";
+		let date_position_old = "bottom-right";
 
 		let alt_1_style_old;
 		let alt_2_style_old;
@@ -109,6 +218,26 @@
 		let alt_1_turnoff;
 		let alt_2_turnoff;
 
+
+		//Transitions: "classic" = original animation, the others animate the whole lower third (see style-source.css)
+		const FX_LIST = ["classic", "fade", "rise", "drop", "slide", "wipe", "zoom", "bounce", "blur", "tracking", "typewriter"];
+		function applyTransitions(id, fxIn, fxOut) {
+			fxIn = FX_LIST.includes(fxIn) ? fxIn : "classic";
+			fxOut = FX_LIST.includes(fxOut) ? fxOut : "classic";
+			const el = document.getElementById(id);
+			if (el.dataset.fxIn !== fxIn) {
+				FX_LIST.forEach(f => el.classList.remove("fxin-" + f));
+				el.classList.add("fxin-" + fxIn);
+				el.classList.toggle("fx-in-custom", fxIn != "classic");
+				el.dataset.fxIn = fxIn;
+			}
+			if (el.dataset.fxOut !== fxOut) {
+				FX_LIST.forEach(f => el.classList.remove("fxout-" + f));
+				el.classList.add("fxout-" + fxOut);
+				el.classList.toggle("fx-out-custom", fxOut != "classic");
+				el.dataset.fxOut = fxOut;
+			}
+		}
 
 		function animationIn(animation) {
 			const elementAnim = document.getElementById(animation);
@@ -338,14 +467,13 @@
 			const dateElement = document.getElementById("date-text");
 			const dateDisplay = document.getElementById("date-display");
 			if (dateElement && dateDisplay) {
-				const now = new Date();
-				const weekday = now.toLocaleDateString('fr-FR', { weekday: 'long' });
-				const day = now.getDate();
-				const month = now.toLocaleDateString('fr-FR', { month: 'long' });
-				const year = now.getFullYear();
-				// Format: "Service, du Lundi" on first line, "12 Janvier 2026" on second line
-				const capitalizedWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-				dateElement.innerHTML = `<span class="date-label">Service, du ${capitalizedWeekday}</span><br><span class="date-value">${day} ${month.charAt(0).toUpperCase() + month.slice(1)} ${year}</span>`;
+				// Text, format and layout come from the panel (label, connector, format, layout)
+				const dateHTML = buildDateHTML(new Date(), received_data);
+				if (dateElement.innerHTML != dateHTML) {
+					dateElement.innerHTML = dateHTML;
+				}
+				const date_layout = DATE_LAYOUTS.includes(received_data.date_layout) ? received_data.date_layout : "line";
+				DATE_LAYOUTS.forEach(l => dateDisplay.classList.toggle("date-layout-" + l, l === date_layout));
 				
 				if (date_switch == "true") {
 					if (!canInDate) {
@@ -373,10 +501,29 @@
 				
 				// Apply date styling
 				let dateRoot = document.documentElement;
-				if (date_color) dateRoot.style.setProperty('--date-color', '#' + date_color);
-				if (date_background_color) dateRoot.style.setProperty('--date-background-color', '#' + date_background_color);
+				if (date_color) dateRoot.style.setProperty('--date-color', normalizeColor(date_color));
+				if (date_background_color) dateRoot.style.setProperty('--date-background-color', normalizeColor(date_background_color));
+				dateDisplay.classList.toggle("date-bg-clear", isClearColor(date_background_color));
+				if (received_data.date_accent) {
+					const accent = normalizeColor(received_data.date_accent);
+					dateRoot.style.setProperty('--date-accent', accent);
+					dateRoot.style.setProperty('--date-accent-ink', inkFor(accent));
+				}
 				if (date_size) dateRoot.style.setProperty('--date-size', date_size + "px");
 				if (date_font) dateRoot.style.setProperty('--date-font', date_font);
+
+				// Date position: corners only (TV usage). Anything else falls back to bottom-right.
+				const allowed_date_positions = ["top-left", "top-right", "bottom-left", "bottom-right"];
+				const date_position = allowed_date_positions.includes(received_data.date_position) ? received_data.date_position : "bottom-right";
+				if (date_position != date_position_old) {
+					allowed_date_positions.forEach(p => dateDisplay.classList.remove("date-pos-" + p));
+					dateDisplay.classList.add("date-pos-" + date_position);
+					date_position_old = date_position;
+				}
+				const date_margin_h = Number(received_data.date_margin_h);
+				const date_margin_v = Number(received_data.date_margin_v);
+				if (!isNaN(date_margin_h) && received_data.date_margin_h !== undefined) dateRoot.style.setProperty('--date-margin-h', date_margin_h + "rem");
+				if (!isNaN(date_margin_v) && received_data.date_margin_v !== undefined) dateRoot.style.setProperty('--date-margin-v', date_margin_v + "rem");
 			}
 
 			//Use the global oneshot setting if oneshot switch is off or inactive field is empty
@@ -404,6 +551,10 @@
 				alt_1_switch = alt_1_preview;
 				alt_2_switch = alt_2_preview;
 			}
+
+			//Entrance / exit transitions of each lower third (classes fxin-* / fxout-*)
+			applyTransitions("lower-third-1", received_data.alt_1_fx_in, received_data.alt_1_fx_out);
+			applyTransitions("lower-third-2", received_data.alt_2_fx_in, received_data.alt_2_fx_out);
 
 			//Check the switches
 			if (alt_1_switch == "false" || !alt_1_name || alt_1_name.length == 0) {
@@ -462,6 +613,28 @@
 				document.getElementById("lower-third-2").classList.replace("right", alt_2_align);
 			}
 			alt_2_align_old = alt_2_align;
+
+			//Change the vertical position of the lower third (top | middle | bottom)
+			const alt_1_vpos = ["top", "middle", "bottom"].includes(received_data.alt_1_vpos) ? received_data.alt_1_vpos : "bottom";
+			const alt_2_vpos = ["top", "middle", "bottom"].includes(received_data.alt_2_vpos) ? received_data.alt_2_vpos : "bottom";
+
+			if (alt_1_vpos != alt_1_vpos_old){
+				if (alt_1_switch == "false"){
+					document.getElementById("lower-third-1").classList.add("hide-anim");
+				}
+				document.getElementById("lower-third-1").classList.remove("vpos-top", "vpos-middle", "vpos-bottom");
+				document.getElementById("lower-third-1").classList.add("vpos-" + alt_1_vpos);
+			}
+			alt_1_vpos_old = alt_1_vpos;
+
+			if (alt_2_vpos != alt_2_vpos_old){
+				if (alt_2_switch == "false"){
+					document.getElementById("lower-third-2").classList.add("hide-anim");
+				}
+				document.getElementById("lower-third-2").classList.remove("vpos-top", "vpos-middle", "vpos-bottom");
+				document.getElementById("lower-third-2").classList.add("vpos-" + alt_2_vpos);
+			}
+			alt_2_vpos_old = alt_2_vpos;
 
 			//Change the style of the lower third
 			if (alt_1_style != alt_1_style_old){
