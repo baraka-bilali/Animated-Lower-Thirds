@@ -220,7 +220,50 @@
 
 
 		//Transitions: "classic" = original animation, the others animate the whole lower third (see style-source.css)
-		const FX_LIST = ["classic", "fade", "rise", "drop", "slide", "wipe", "zoom", "bounce", "blur", "tracking", "typewriter"];
+		const FX_LIST = ["classic", "fade", "rise", "drop", "slide", "wipe", "zoom", "bounce", "blur", "tracking", "typewriter", "cascade", "revelation", "pliage"];
+		//Transitions lettre par lettre : le nom et l'info sont alors découpés en lettres (voir style-source.css, "TRANSITIONS PAR LETTRES")
+		const LETTER_FX = ["cascade", "revelation", "pliage"];
+
+		//Entoure chaque lettre des textes d'un <span class="ch" style="--i:rang">, sans toucher aux balises éventuelles. Renvoie le rang suivant.
+		function splitLetters(root, start) {
+			const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+			const nodes = [];
+			while (walker.nextNode()) { nodes.push(walker.currentNode); }
+			let i = start;
+			nodes.forEach(node => {
+				if (!node.nodeValue) { return; }
+				const ln = document.createElement("span");
+				ln.className = "ln";
+				for (const c of node.nodeValue) {
+					const s = document.createElement("span");
+					s.className = "ch";
+					s.textContent = c;
+					s.style.setProperty("--i", i++);
+					ln.appendChild(s);
+				}
+				node.parentNode.replaceChild(ln, node);
+			});
+			return i;
+		}
+
+		//Écrit le nom et l'info d'un titre ; ne touche au DOM que si le texte (ou le mode lettres) change, pour ne pas relancer les animations
+		function setLtText(n, nameHtml, infoHtml, split) {
+			nameHtml = nameHtml === undefined ? "" : nameHtml;
+			infoHtml = infoHtml === undefined ? "" : infoHtml;
+			const nameEl = document.getElementById("alt-" + n + "-name");
+			const infoEl = document.getElementById("alt-" + n + "-info");
+			const key = (split ? "1" : "0") + "\u0001" + nameHtml + "\u0001" + infoHtml;
+			if (nameEl.dataset.key === key) { return; }
+			nameEl.dataset.key = key;
+			nameEl.innerHTML = nameHtml;
+			infoEl.innerHTML = infoHtml;
+			if (!split) { return; }
+			const total = splitLetters(infoEl, splitLetters(nameEl, 0) + 1);
+			document.getElementById("lower-third-" + n).style.setProperty("--n", total);
+			document.querySelectorAll("#lower-third-" + n + " .ch").forEach(s => {
+				s.style.setProperty("--ri", Math.max(0, total - 1 - Number(s.style.getPropertyValue("--i"))));
+			});
+		}
 		function applyTransitions(id, fxIn, fxOut) {
 			fxIn = FX_LIST.includes(fxIn) ? fxIn : "classic";
 			fxOut = FX_LIST.includes(fxOut) ? fxOut : "classic";
@@ -406,8 +449,7 @@
 				alt_1_logo_size, alt_1_shadow_amount, alt_1_corners, alt_1_border_switch} = received_data;
 			let {alt_1_switch, alt_1_preview, alt_1_style_color_1, alt_1_style_color_2, alt_1_line_spacing, alt_1_border_thickness_amount, alt_1_style_color_3, alt_1_style_color_4} = received_data;
 
-			document.getElementById("alt-1-name").innerHTML = alt_1_name;
-			document.getElementById("alt-1-info").innerHTML = alt_1_info;
+			setLtText(1, alt_1_name, alt_1_info, LETTER_FX.includes(received_data.alt_1_fx_in) || LETTER_FX.includes(received_data.alt_1_fx_out));
 
 			if (alt_1_background_switch == "false"){
 				alt_1_style_color_1 = "none";
@@ -417,7 +459,8 @@
 			alt_1_line_spacing = alt_1_line_spacing * 0.1;
 			alt_1_border_thickness_amount = alt_1_border_thickness_amount * 0.1;
 
-			if (alt_1_border_switch == "false"){
+			//Style 4 (capsule) : Clr 3 est la couleur de la pastille, pas une bordure
+			if (alt_1_border_switch == "false" && alt_1_style != "4"){
 				alt_1_style_color_3 = "none";
 				alt_1_style_color_4 = "none";
 				alt_1_border_thickness_amount = 0;
@@ -435,8 +478,7 @@
 				alt_2_logo_size, alt_2_shadow_amount, alt_2_corners, alt_2_border_switch} = received_data;
 			let {alt_2_switch, alt_2_preview, alt_2_style_color_1, alt_2_style_color_2, alt_2_line_spacing, alt_2_border_thickness_amount, alt_2_style_color_3, alt_2_style_color_4} = received_data;
 
-			document.getElementById("alt-2-name").innerHTML = alt_2_name;
-			document.getElementById("alt-2-info").innerHTML = alt_2_info;
+			setLtText(2, alt_2_name, alt_2_info, LETTER_FX.includes(received_data.alt_2_fx_in) || LETTER_FX.includes(received_data.alt_2_fx_out));
 
 			if (alt_2_background_switch == "false"){
 				alt_2_style_color_1 = "none";
@@ -446,7 +488,7 @@
 			alt_2_line_spacing = alt_2_line_spacing * 0.1;
 			alt_2_border_thickness_amount = alt_2_border_thickness_amount * 0.1;
 
-			if (alt_2_border_switch == "false"){
+			if (alt_2_border_switch == "false" && alt_2_style != "4"){
 				alt_2_style_color_3 = "none";
 				alt_2_style_color_4 = "none";
 				alt_2_border_thickness_amount = 0;
@@ -644,7 +686,7 @@
 				document.getElementById("lower-third-1").classList.replace("style-1", "style-" + alt_1_style);
 				document.getElementById("lower-third-1").classList.replace("style-2", "style-" + alt_1_style);
 				document.getElementById("lower-third-1").classList.replace("style-3", "style-" + alt_1_style);
-				//document.getElementById("lower-third-1").classList.replace("style-4", "style-" + alt_1_style);
+				document.getElementById("lower-third-1").classList.replace("style-4", "style-" + alt_1_style);
 				//document.getElementById("lower-third-1").classList.replace("style-5", "style-" + alt_1_style);
 			}
 			alt_1_style_old = alt_1_style;
@@ -656,6 +698,7 @@
 				document.getElementById("lower-third-2").classList.replace("style-1", "style-" + alt_2_style);
 				document.getElementById("lower-third-2").classList.replace("style-2", "style-" + alt_2_style);
 				document.getElementById("lower-third-2").classList.replace("style-3", "style-" + alt_2_style);
+				document.getElementById("lower-third-2").classList.replace("style-4", "style-" + alt_2_style);
 			}
 			alt_2_style_old = alt_2_style;
 

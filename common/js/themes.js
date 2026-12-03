@@ -165,6 +165,69 @@ const ALT_THEMES = [
 	}
 ];
 
+/*
+ * Thèmes de transitions par lettres : même habillage que « Cinéma » (texte seul, sans boîte,
+ * ombre portée), avec une transition lettre par lettre à l'entrée et à la sortie
+ * (Cascade de lumière, Révélation en ligne, Pliage 3D). Ils se placent très bien en bas au centre.
+ */
+(function () {
+	var cinemaLook = {
+		style: 1, font: "Lora", c1: "#FFFFFF", c2: "#000000", c3: "#FFFFFF", c4: "#FFFFFF",
+		background: false, border: false, borderSize: 1, corners: 0, shadows: true, shadowAmount: 9,
+		nameColor: "#FFFFFF", infoColor: "#E6E6E6", nameUpper: false, nameBold: false, infoUpper: true, infoBold: false
+	};
+	var cinemaDate = { font: "Lora", color: "#FFFFFF", background: "rgba(0,0,0,0)", layout: "plain", format: "long", accent: "#FFFFFF" };
+	[
+		{ id: "cinema-lumiere", name: "Cinéma Lumière", fx: "cascade" },
+		{ id: "cinema-ligne",   name: "Cinéma Ligne",   fx: "revelation" },
+		{ id: "cinema-pliage",  name: "Cinéma Pliage",  fx: "pliage" }
+	].forEach(function (t) {
+		ALT_THEMES.push({
+			id: t.id, name: t.name, swatch: ["#1B2A3A", "#FFFFFF"],
+			lt: Object.assign({}, cinemaLook, { fxIn: t.fx, fxOut: t.fx }),
+			date: cinemaDate
+		});
+	});
+})();
+
+/*
+ * Thèmes « Capsule » (style 4), inspirés d'un habillage TV : longue barre arrondie,
+ * segment plus clair et pastille pour le nom ; l'info s'écrit sur la barre.
+ *   style 4 : c1 = longue barre, c2 = segment clair, c3 = pastille du nom (c4 inutilisé)
+ * Entrée / sortie « classique » = animation de ce style (les couches se déploient de
+ * gauche à droite, le texte est dévoilé en même temps, la sortie rétracte la barre).
+ */
+(function () {
+	[
+		{
+			id: "capsule-dore", name: "Capsule Doré", swatch: ["#D4921C", "#F3E0A0"], font: "Poppins",
+			c1: "#D4921C", c2: "#E6AA32", c3: "#F3E0A0", nameColor: "#8A5200", infoColor: "#3A2204",
+			date: { color: "#FFF3D1", background: "rgba(58,34,4,0.92)", accent: "#D4921C" }
+		},
+		{
+			id: "capsule-ocean", name: "Capsule Océan", swatch: ["#1B5E8A", "#E4F2FA"], font: "Poppins",
+			c1: "#1B5E8A", c2: "#2F86B8", c3: "#E4F2FA", nameColor: "#0F4468", infoColor: "#F2FAFF",
+			date: { color: "#F2FAFF", background: "rgba(10,38,60,0.92)", accent: "#2F86B8" }
+		},
+		{
+			id: "capsule-ardoise", name: "Capsule Ardoise", swatch: ["#2B2F36", "#FFFFFF"], font: "Poppins",
+			c1: "#2B2F36", c2: "#454B55", c3: "#FFFFFF", nameColor: "#1B1E23", infoColor: "#F0F0F0",
+			date: { color: "#FFFFFF", background: "rgba(27,30,35,0.92)", accent: "#E10600" }
+		}
+	].forEach(function (t) {
+		ALT_THEMES.push({
+			id: t.id, name: t.name, swatch: t.swatch,
+			lt: {
+				style: 4, font: t.font, c1: t.c1, c2: t.c2, c3: t.c3, c4: t.c3,
+				background: true, border: true, borderSize: 1, corners: 0, shadows: true, shadowAmount: 4,
+				nameColor: t.nameColor, infoColor: t.infoColor, nameUpper: false, nameBold: true, infoUpper: false, infoBold: false,
+				fxIn: "classic", fxOut: "classic"
+			},
+			date: { font: t.font, color: t.date.color, background: t.date.background, layout: "tag", format: "long", accent: t.date.accent }
+		});
+	});
+})();
+
 (function () {
 	// Sets a plain input / number field / select and notifies the panel (saves + refreshes the source)
 	function setField(id, value) {

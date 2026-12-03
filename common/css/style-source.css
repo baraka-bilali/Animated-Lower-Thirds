@@ -1497,8 +1497,8 @@ date-bg-clear : fond transparent, on ajoute une ombre légère pour la lisibilit
 .date-overlay.date-layout-stack::before {
 	content: "";
 	position: absolute;
-	top: 0.5em;
-	bottom: 0.5em;
+	top: 0.85em;
+	bottom: 0.85em;
 	width: 0.22em;
 	background: var(--date-accent);
 	left: 0;
@@ -1556,3 +1556,164 @@ date-bg-clear : fond transparent, on ajoute une ombre légère pour la lisibilit
 /* Date seule : soulignée par l'accent */
 .date-overlay.date-layout-plain { padding: 0.5em 0.3em; }
 .date-layout-plain .d-val { display: inline-block; font-weight: 700; letter-spacing: 0.03em; padding-bottom: 0.18em; border-bottom: 0.14em solid var(--date-accent); }
+
+/*********************************
+**	  TRANSITIONS PAR LETTRES	**
+**********************************
+Cascade de lumière (cascade), Révélation en ligne (revelation), Pliage 3D (pliage).
+Le JS découpe alors le nom et l'info en lettres :
+  <span class="ln"><span class="ch" style="--i:0">A</span>...</span>
+--i = rang de la lettre, --ri = rang inverse (pour la sortie), --n = nombre de lettres
+du titre. Le décalage entre deux lettres suit la durée de la transition (--fx-step).
+La sortie rejoue l'entrée à l'envers, lettre après lettre.
+*/
+.alt { --fx-step: calc(var(--fx-time) * 0.035); }
+.alt .ln { white-space: pre; }
+.alt .ch { display: inline-block; }
+.alt.animation-in .ch  { --k: var(--i, 0); }
+.alt.animation-out .ch { --k: var(--ri, 0); }
+
+@keyframes fx-ch-cascade {
+	0%   { opacity: 0; transform: translateY(0.5em); filter: blur(0.25em) brightness(3.2); }
+	55%  { opacity: 1; filter: blur(0) brightness(2); }
+	100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes fx-ch-rev  { from { transform: translateY(125%) rotate(6deg); } to { transform: none; } }
+@keyframes fx-ch-fold {
+	from { opacity: 0; transform: rotateX(-100deg) translateY(-25%); }
+	60%  { opacity: 1; }
+	to   { opacity: 1; transform: none; }
+}
+
+/* Entrées : le bandeau apparaît vite, puis les lettres arrivent une à une */
+.alt.animation-in.fxin-cascade,
+.alt.animation-in.fxin-revelation,
+.alt.animation-in.fxin-pliage { animation: fx-in-fade calc(var(--fx-time) * 0.45) ease-out backwards; }
+.alt.animation-in.fxin-cascade .ch    { animation: fx-ch-cascade var(--fx-time) cubic-bezier(0.22, 0.8, 0.25, 1) calc(var(--k) * var(--fx-step)) backwards; }
+.alt.animation-in.fxin-revelation .ch { animation: fx-ch-rev     var(--fx-time) cubic-bezier(0.16, 1, 0.3, 1)    calc(var(--k) * var(--fx-step)) backwards; }
+.alt.animation-in.fxin-pliage .ch     { animation: fx-ch-fold    var(--fx-time) cubic-bezier(0.2, 0.85, 0.25, 1) calc(var(--k) * var(--fx-step)) backwards; transform-origin: 50% 100%; }
+.alt.animation-in.fxin-pliage .ln,
+.alt.animation-out.fxout-pliage .ln { perspective: 14em; }
+
+/* Sorties : les lettres repartent à l'envers, puis le bandeau s'efface */
+.alt.animation-out.fxout-cascade .ch    { animation: fx-ch-cascade var(--fx-time) cubic-bezier(0.22, 0.8, 0.25, 1) calc(var(--k) * var(--fx-step)) reverse both; }
+.alt.animation-out.fxout-revelation .ch { animation: fx-ch-rev     var(--fx-time) cubic-bezier(0.16, 1, 0.3, 1)    calc(var(--k) * var(--fx-step)) reverse both; }
+.alt.animation-out.fxout-pliage .ch     { animation: fx-ch-fold    var(--fx-time) cubic-bezier(0.2, 0.85, 0.25, 1) calc(var(--k) * var(--fx-step)) reverse both; transform-origin: 50% 100%; }
+.alt.animation-out.fxout-cascade,
+.alt.animation-out.fxout-revelation,
+.alt.animation-out.fxout-pliage {
+	animation: fx-out-fade calc(var(--fx-time) * 0.45) ease-in calc(var(--fx-time) * 0.7 + var(--n, 20) * var(--fx-step)) forwards;
+}
+
+/*********************************
+**	  STYLE 4 : CAPSULE			**
+**********************************
+Inspiré d'un habillage TV : une longue barre arrondie, un segment plus clair
+et une pastille pour le nom. Le texte d'info s'écrit sur la barre, le logo
+(s'il est activé) se place au bout de la barre.
+Couleurs :  Clr 1 = longue barre, Clr 2 = segment clair, Clr 3 = pastille du nom.
+Longueur de la barre : variable --cap-len (en px sur le canevas 1920).
+Entrée / sortie « Classique » : les trois couches se déploient de gauche à droite
+(de droite à gauche si le titre est à droite) et le texte est dévoilé en même temps ;
+à la sortie, le texte part d'abord, puis le segment, puis la barre se rétracte.
+*/
+:root { --cap-len: 1250px; }
+
+.alt.style-4 {
+	--cap-hide: inset(0 100% 0 0 round 999px);
+	--cap-show: inset(0 0 0 0 round 999px);
+	justify-content: flex-start;
+	width: calc(var(--cap-len) / 0.6);
+	min-width: max-content;
+	height: 3.4em;
+}
+.alt.style-4.right { --cap-hide: inset(0 0 0 100% round 999px); }
+#lower-third-1.style-4 { filter: drop-shadow(var(--alt-1-shadows-graph)); }
+#lower-third-2.style-4 { filter: drop-shadow(var(--alt-2-shadows-graph)); }
+
+.style-4 > .graph-1,
+.style-4 > .graph-2 {
+	display: block;
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	z-index: -1;
+	order: 0;
+	min-width: 0;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	border-radius: 999px;
+	clip-path: var(--cap-show);
+	opacity: 1;
+}
+.style-4 > .graph-2 { right: 0; width: auto; }
+.style-4 > .graph-1 { width: 44%; }
+.style-4.right > .graph-1,
+.style-4.right > .graph-2 { left: auto; right: 0; }
+.style-4.right > .graph-2 { left: 0; }
+#lower-third-1.style-4 > .graph-2 { background: var(--alt-1-style-color-1); }
+#lower-third-2.style-4 > .graph-2 { background: var(--alt-2-style-color-1); }
+#lower-third-1.style-4 > .graph-1 { background: var(--alt-1-style-color-2); }
+#lower-third-2.style-4 > .graph-1 { background: var(--alt-2-style-color-2); }
+
+.style-4 > .text-content {
+	order: 2;
+	flex-direction: row;
+	align-items: stretch;
+	height: 100%;
+	margin: 0;
+	left: auto;
+	right: auto;
+}
+.style-4.right > .text-content { flex-direction: row-reverse; }
+.style-4 > .text-content > .text-mask {
+	height: 100% !important;
+	margin: 0 !important;
+	display: flex;
+	align-items: center;
+}
+.style-4 > .text-content > .text-mask > div {
+	height: 100%;
+	align-items: center;
+	white-space: nowrap;
+	padding: 0 1.5em;
+}
+.style-4 > .text-content > .text-mask:nth-child(2) > div { padding: 0 1.4em 0 1.1em; }
+.style-4.right > .text-content > .text-mask:nth-child(2) > div { padding: 0 1.1em 0 1.4em; }
+.style-4 > .text-content > .text-mask:first-child > div::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+	border-radius: 999px;
+}
+#lower-third-1.style-4 > .text-content > .text-mask:first-child > div::after { background: var(--alt-1-style-color-3); }
+#lower-third-2.style-4 > .text-content > .text-mask:first-child > div::after { background: var(--alt-2-style-color-3); }
+
+.style-4 > .logo:not(.no-logo) { order: 4; margin: 0 1.4em 0 auto !important; }
+.style-4.right > .logo:not(.no-logo) { margin: 0 auto 0 1.4em !important; }
+.style-4 > .logo img { max-height: 2.4em; }
+
+/* Animation « classique » du style capsule (vue sur la vidéo de référence) */
+@keyframes cap-in  { from { clip-path: var(--cap-hide); } to { clip-path: var(--cap-show); } }
+@keyframes cap-out { from { clip-path: var(--cap-show); } to { clip-path: var(--cap-hide); } }
+@keyframes cap-logo { from { opacity: 0; } to { opacity: 1; } }
+
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-in:not(.fx-in-custom) > .graph-2 { animation: cap-in calc(var(--fx-time) * 1) cubic-bezier(0.25, 0.75, 0.3, 1) 0s both; }
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-in:not(.fx-in-custom) > .graph-1 { animation: cap-in calc(var(--fx-time) * 1) cubic-bezier(0.25, 0.75, 0.3, 1) calc(var(--fx-time) * 0.11) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-in:not(.fx-in-custom) > .text-content > .text-mask:first-child > div { animation: cap-in calc(var(--fx-time) * 0.9) cubic-bezier(0.25, 0.75, 0.3, 1) calc(var(--fx-time) * 0.18) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-in:not(.fx-in-custom) > .text-content > .text-mask:nth-child(2) > div { animation: cap-in calc(var(--fx-time) * 0.9) cubic-bezier(0.25, 0.75, 0.3, 1) calc(var(--fx-time) * 0.43) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-in:not(.fx-in-custom) > .logo img { animation: cap-logo calc(var(--fx-time) * 0.9) ease-out calc(var(--fx-time) * 0.72) both; }
+
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-out:not(.fx-out-custom) > .text-content > .text-mask > div { animation: cap-out calc(var(--fx-time) * 0.4) cubic-bezier(0.7, 0, 0.84, 0) 0s both; }
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-out:not(.fx-out-custom) > .graph-1 { animation: cap-out calc(var(--fx-time) * 0.5) cubic-bezier(0.7, 0, 0.84, 0) calc(var(--fx-time) * 0.12) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-out:not(.fx-out-custom) > .graph-2 { animation: cap-out calc(var(--fx-time) * 0.55) cubic-bezier(0.7, 0, 0.84, 0) calc(var(--fx-time) * 0.26) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-4.animation-out:not(.fx-out-custom) > .logo img { animation: cap-logo calc(var(--fx-time) * 0.3) ease-in 0s reverse both; }
+.style-4 > .text-content > .text-mask > div { text-shadow: none !important; }
