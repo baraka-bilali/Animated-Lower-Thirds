@@ -228,6 +228,32 @@ const ALT_THEMES = [
 	});
 })();
 
+/*
+ * Thèmes « Titre TV » (style 5), copiés d'un habillage d'émission : voile dégradé en bas de
+ * l'image, petit libellé au-dessus d'un nom en capitales, filet lumineux dessous.
+ *   style 5 : c1 = voile dégradé, c2 = filet lumineux (c3 / c4 inutilisés)
+ * Utiliser « bas centre » ; la taille se règle dans le panneau (≈ 55 pour un nom bien visible).
+ */
+(function () {
+	[
+		{ id: "titretv-bleu",  name: "Titre TV Bleu",  swatch: ["#0B1D63", "#1E6BFF"], c1: "#0B1D63", c2: "#1E6BFF", info: "#D5DCEE" },
+		{ id: "titretv-rouge", name: "Titre TV Rouge", swatch: ["#5A0A12", "#FF3B3B"], c1: "#5A0A12", c2: "#FF3B3B", info: "#F4D8D8" },
+		{ id: "titretv-or",    name: "Titre TV Or",    swatch: ["#3A2604", "#FFC23A"], c1: "#3A2604", c2: "#FFC23A", info: "#F6E6BF" },
+		{ id: "titretv-noir",  name: "Titre TV Noir",  swatch: ["#0A0A0A", "#FFFFFF"], c1: "#0A0A0A", c2: "#FFFFFF", info: "#D0D0D0" }
+	].forEach(function (t) {
+		ALT_THEMES.push({
+			id: t.id, name: t.name, swatch: t.swatch,
+			lt: {
+				style: 5, font: "Poppins", c1: t.c1, c2: t.c2, c3: t.c2, c4: t.c2,
+				background: true, border: false, borderSize: 1, corners: 0, shadows: true, shadowAmount: 3,
+				nameColor: "#FFFFFF", infoColor: t.info, nameUpper: true, nameBold: true, infoUpper: false, infoBold: false,
+				fxIn: "classic", fxOut: "classic"
+			},
+			date: { font: "Poppins", color: "#FFFFFF", background: "rgba(8,14,40,0.9)", layout: "tag", format: "long", accent: t.c2 }
+		});
+	});
+})();
+
 (function () {
 	// Sets a plain input / number field / select and notifies the panel (saves + refreshes the source)
 	function setField(id, value) {

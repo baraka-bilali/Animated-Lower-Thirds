@@ -1717,3 +1717,104 @@ Entrée / sortie « Classique » : les trois couches se déploient de gauche à 
 :is(#lower-third-1, #lower-third-2).alt.style-4.animation-out:not(.fx-out-custom) > .graph-2 { animation: cap-out calc(var(--fx-time) * 0.55) cubic-bezier(0.7, 0, 0.84, 0) calc(var(--fx-time) * 0.26) both; }
 :is(#lower-third-1, #lower-third-2).alt.style-4.animation-out:not(.fx-out-custom) > .logo img { animation: cap-logo calc(var(--fx-time) * 0.3) ease-in 0s reverse both; }
 .style-4 > .text-content > .text-mask > div { text-shadow: none !important; }
+
+/*********************************
+**   STYLE 5 : TITRE TV (DIFFUSION) **
+**********************************
+Inspiré d'un habillage d'émission : voile dégradé en bas de l'image, petit
+libellé (info) au-dessus d'un nom en capitales gras, et un fin filet lumineux dessous.
+Couleurs : Clr 1 = voile dégradé (bas de l'écran), Clr 2 = filet lumineux.
+Le texte est toujours centré. Le voile s'étend sur toute la largeur de l'écran.
+Entrée (vue sur la vidéo de référence) : le voile apparaît, le filet monte depuis le bas,
+puis le texte se fond en remontant légèrement. Sortie : même chose à l'envers.
+*/
+#lower-third-1.style-5 { --bc-grad: var(--alt-1-style-color-1); --bc-line: var(--alt-1-style-color-2); --bc-margin: var(--alt-1-margin-v); --bc-gap: var(--alt-1-line-spacing); }
+#lower-third-2.style-5 { --bc-grad: var(--alt-2-style-color-1); --bc-line: var(--alt-2-style-color-2); --bc-margin: var(--alt-2-margin-v); --bc-gap: var(--alt-2-line-spacing); }
+
+:is(#lower-third-1, #lower-third-2).alt.style-5 {
+	--bc-dir: to top;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+	width: max-content;
+	min-width: max-content;
+	height: auto;
+}
+.alt.style-5::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+	left: -4000px;
+	right: -4000px;
+	bottom: calc(-1 * var(--bc-margin) / 0.6);
+	height: 640px;
+	background: linear-gradient(var(--bc-dir),
+		var(--bc-grad) 0%,
+		color-mix(in srgb, var(--bc-grad) 62%, transparent) 36%,
+		color-mix(in srgb, var(--bc-grad) 24%, transparent) 70%,
+		transparent 100%);
+}
+.alt.style-5.vpos-top { --bc-dir: to bottom; }
+.alt.style-5.vpos-top::before { bottom: auto; top: calc(-1 * var(--bc-margin) / 0.6); }
+.alt.style-5.vpos-middle::before { display: none; }
+
+/* Texte : info au-dessus, nom dessous, centrés, sans masque */
+:is(#lower-third-1, #lower-third-2).alt.style-5 > .text-content {
+	order: 1;
+	flex-direction: column-reverse;
+	align-items: center;
+}
+:is(#lower-third-1, #lower-third-2).alt.style-5 > .text-content > .text-mask {
+	overflow: visible;
+	text-align: center;
+	display: flex;
+	justify-content: center;
+}
+:is(#lower-third-1, #lower-third-2).alt.style-5 > .text-content > .text-mask:first-child {
+	margin-bottom: 0;
+	margin-top: var(--bc-gap);
+}
+:is(#lower-third-1, #lower-third-2).alt.style-5 > .text-content > .text-mask > div {
+	white-space: nowrap;
+	letter-spacing: 0.02em;
+}
+:is(#lower-third-1, #lower-third-2).alt.style-5 > .text-content > .text-mask:nth-child(2) > div { letter-spacing: 0.04em; }
+
+/* Filet lumineux sous le texte (graph-1) ; graph-2 inutilisé */
+.style-5 > .graph-1 {
+	order: 2;
+	display: block;
+	position: relative;
+	box-sizing: border-box;
+	width: 52%;
+	height: 0.22em;
+	min-height: 3px;
+	margin: 1em 0 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--bc-line);
+	box-shadow: 0 0 0.9em color-mix(in srgb, var(--bc-line) 75%, transparent), 0 0 0.25em var(--bc-line);
+	opacity: 1;
+}
+.style-5 > .graph-2 { display: none; }
+.style-5 > .logo:not(.no-logo) { order: 0; margin: 0 0 0.8em !important; }
+.style-5 > .logo img { max-height: 3em; }
+
+@keyframes bc-grad-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bc-grad-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bc-line-in  { from { opacity: 0; transform: translateY(4.2em); } to { opacity: 1; transform: none; } }
+@keyframes bc-line-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4.2em); } }
+@keyframes bc-text-in  { from { opacity: 0; transform: translateY(1.1em); } to { opacity: 1; transform: none; } }
+@keyframes bc-text-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(1.1em); } }
+
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-in:not(.fx-in-custom)::before { animation: bc-grad-in calc(var(--fx-time) * 0.7) ease-out 0s both; }
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-in:not(.fx-in-custom) > .graph-1 { animation: bc-line-in calc(var(--fx-time) * 0.6) cubic-bezier(0.22, 0.7, 0.2, 1) calc(var(--fx-time) * 0.08) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-in:not(.fx-in-custom) > .text-content > .text-mask:first-child > div { animation: bc-text-in calc(var(--fx-time) * 0.6) cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--fx-time) * 0.75) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-in:not(.fx-in-custom) > .text-content > .text-mask:nth-child(2) > div { animation: bc-text-in calc(var(--fx-time) * 0.6) cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--fx-time) * 0.8) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-in:not(.fx-in-custom) > .logo img { animation: bc-grad-in calc(var(--fx-time) * 0.6) ease-out calc(var(--fx-time) * 0.7) both; }
+
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-out:not(.fx-out-custom) > .text-content > .text-mask > div { animation: bc-text-out calc(var(--fx-time) * 0.45) ease-in 0s both; }
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-out:not(.fx-out-custom) > .logo img { animation: bc-grad-out calc(var(--fx-time) * 0.4) ease-in 0s both; }
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-out:not(.fx-out-custom) > .graph-1 { animation: bc-line-out calc(var(--fx-time) * 0.5) ease-in calc(var(--fx-time) * 0.1) both; }
+:is(#lower-third-1, #lower-third-2).alt.style-5.animation-out:not(.fx-out-custom)::before { animation: bc-grad-out calc(var(--fx-time) * 0.6) ease-in calc(var(--fx-time) * 0.15) both; }

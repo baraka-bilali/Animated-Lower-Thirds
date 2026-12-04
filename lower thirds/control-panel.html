@@ -165,7 +165,7 @@
 									<div>
 										<div class="input-icon icon icon-paint-brush"></div>
 										<div class="number-input">
-											<input id="alt-1-style" class="storable" min="1" max="4" name="quantity" value="1" type="number" placeholder="1" readonly>
+											<input id="alt-1-style" class="storable" min="1" max="5" name="quantity" value="1" type="number" placeholder="1" readonly>
 											<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
 											<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
 										</div>
@@ -444,7 +444,7 @@
 									<div>
 										<div class="input-icon icon icon-paint-brush"></div>
 										<div class="number-input">
-											<input id="alt-2-style" class="storable" min="1" max="4" name="quantity" value="1" type="number" placeholder="1" readonly>
+											<input id="alt-2-style" class="storable" min="1" max="5" name="quantity" value="1" type="number" placeholder="1" readonly>
 											<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
 											<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
 										</div>
@@ -1995,6 +1995,13 @@
 						document.getElementById("alt-1-logo-size").disabled = true;
 						$("#alt-1-style-border-color-appearance > :nth-child(3)").removeClass("disabled");
 						break;
+					case "5":
+						//Titre TV: logo and bottom-center position enabled, only Clr 1 (veil) and Clr 2 (line) are used;
+						document.getElementById("alt-1-pos-bottom-center").disabled = false;
+						document.getElementById("alt-1-logo").disabled = false;
+						document.getElementById("alt-1-logo-size").disabled = true;
+						$("#alt-1-style-border-color-appearance > :nth-child(3)").addClass("disabled");
+						break;
 					case "3":
 						//Disable: - | Enable: Logo, bottom-center position;
 						document.getElementById("alt-1-pos-bottom-center").disabled = true;
@@ -2033,6 +2040,13 @@
 						document.getElementById("alt-2-logo").disabled = false;
 						document.getElementById("alt-2-logo-size").disabled = true;
 						$("#alt-2-style-border-color-appearance > :nth-child(3)").removeClass("disabled");
+						break;
+					case "5":
+						//Titre TV: logo and bottom-center position enabled, only Clr 1 (veil) and Clr 2 (line) are used;
+						document.getElementById("alt-2-pos-bottom-center").disabled = false;
+						document.getElementById("alt-2-logo").disabled = false;
+						document.getElementById("alt-2-logo-size").disabled = true;
+						$("#alt-2-style-border-color-appearance > :nth-child(3)").addClass("disabled");
 						break;
 					case "3":
 						//Disable: - | Enable: Logo, bottom-center position;
