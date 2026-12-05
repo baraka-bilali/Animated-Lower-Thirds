@@ -807,6 +807,130 @@
 					</div>
 				</div>
 
+				<div class="sortees" id="tvlogo_panel"> <!--// TV Logo Panel //-->
+					<div id="tvlogo-config-content">
+						<label class="switch">
+						<input class="checkbox-storable" type="checkbox" id="tvlogo-switch">
+						<span class="slider round"></span>
+						</label>
+						<div class="drag-handle">
+							<div class="alt-number-icon">📺</div>
+							<div id="tvlogo-title" class="renameable title-storable">Logo TV</div>
+						</div>
+						<label class="accordion"></label>
+						<div class="hidable">
+							<div class="grid-container">
+								<div class="grid-row tvlogo-import-row">
+									<div class="tvlogo-thumb" onclick="document.getElementById('tvlogo-file').click()" title="Importer le logo de la chaîne">
+										<img id="tvlogo-preview" class="logo-storable" alt="">
+										<span class="tvlogo-thumb-empty">+</span>
+									</div>
+									<div class="tvlogo-actions">
+										<div class="btn-settings tvlogo-btn" onclick="document.getElementById('tvlogo-file').click()">Importer un logo</div>
+										<div class="btn-settings tvlogo-btn" onclick="removeTvLogo()">Retirer</div>
+									</div>
+									<input type="file" id="tvlogo-file" accept="image/*" style="display:none" onchange="importTvLogo(this)">
+								</div>
+								<div class="grid-row pos-row">
+									<div>
+										<div class="pos-grid tvlogo-pos-grid" title="Coin où le logo s'affiche (comme à la télévision)">
+											<input class="radio-storable" id="tvlogo-pos-top-left" name="tvlogo-pos" type="radio" value="top-left"/><label for="tvlogo-pos-top-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="tvlogo-pos-top-right" name="tvlogo-pos" type="radio" value="top-right" checked/><label for="tvlogo-pos-top-right"></label>
+											<span class="pos-off"></span>
+											<span class="pos-off"></span>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="tvlogo-pos-bottom-left" name="tvlogo-pos" type="radio" value="bottom-left"/><label for="tvlogo-pos-bottom-left"></label>
+											<span class="pos-off"></span>
+											<input class="radio-storable" id="tvlogo-pos-bottom-right" name="tvlogo-pos" type="radio" value="bottom-right"/><label for="tvlogo-pos-bottom-right"></label>
+										</div>
+									</div>
+									<div class="tvlogo-field">
+										<div class="tool-tittle">Taille</div>
+										<div class="number-input">
+											<input id="tvlogo-size" class="storable" min="2" max="40" name="quantity" value="8" type="number" placeholder="8" title="Taille du logo (% de la largeur de l'écran)">
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
+										</div>
+									</div>
+									<div class="tvlogo-field">
+										<div class="tool-tittle">Opacité</div>
+										<div class="number-input">
+											<input id="tvlogo-opacity" class="storable" min="10" max="100" step="5" name="quantity" value="100" type="number" placeholder="100" title="Opacité du logo (%)">
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
+										</div>
+									</div>
+									<div class="margin-config group">
+										<div class="input-icon icon icon-position"></div>
+										<div class="number-input">
+											<input id="tvlogo-margin-h" class="storable" min="0" max="100" name="quantity" value="3" type="number" placeholder="3">
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
+										</div>
+										<div class="number-input input-no-icon">
+											<input id="tvlogo-margin-v" class="storable" min="0" max="100" name="quantity" value="3" type="number" placeholder="3">
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
+										</div>
+									</div>
+								</div>
+								<div class="grid-row fx-row">
+									<div class="fx-config group">
+										<div class="tool-tittle">Entrée</div>
+										<select id="tvlogo-fx-in" class="storable" title="Transition d'apparition du logo">
+											<option value="fade">Fondu</option>
+											<option value="slide">Glissement</option>
+											<option value="zoom">Zoom</option>
+											<option value="rise">Montée</option>
+											<option value="drop">Descente</option>
+											<option value="blur">Flou</option>
+											<option value="bounce">Rebond</option>
+											<option value="wipe">Rideau</option>
+											<option value="flip">Pivot 3D</option>
+										</select>
+									</div>
+									<div class="fx-config group">
+										<div class="tool-tittle">Sortie</div>
+										<select id="tvlogo-fx-out" class="storable" title="Transition de disparition du logo">
+											<option value="fade">Fondu</option>
+											<option value="slide">Glissement</option>
+											<option value="zoom">Zoom</option>
+											<option value="rise">Montée</option>
+											<option value="drop">Descente</option>
+											<option value="blur">Flou</option>
+											<option value="bounce">Rebond</option>
+											<option value="wipe">Rideau</option>
+											<option value="flip">Pivot 3D</option>
+										</select>
+									</div>
+									<div class="tvlogo-field">
+										<div class="tool-tittle">Durée</div>
+										<div class="number-input">
+											<input id="tvlogo-time" class="storable" min="0.2" max="3" step="0.1" name="quantity" value="0.8" type="number" placeholder="0.8" title="Durée de la transition (secondes)">
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
+											<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
+										</div>
+									</div>
+								</div>
+								<div class="grid-row tvlogo-check-row">
+									<label class="tvlogo-check" title="Quand un Lower Third apparaît, le logo disparaît avec sa transition ; il revient quand le titre repart.">
+										<input class="checkbox-storable" type="checkbox" id="tvlogo-hide-on-title" checked>
+										<span>Masquer le logo pendant qu'un titre est affiché</span>
+									</label>
+								</div>
+							</div>
+						</div>
+						<div class="first-edit-container">
+							<div class="textfields-container" style="width: 100%;">
+								<div style="padding: 10px; text-align: center; color: #8A8A8A;">
+									Le logo s'affiche dans le coin choisi et s'efface quand un titre apparaît (coche à décocher ci-dessus).
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
 			</div>
 
 			<div id="select-image" class="center hide" >
@@ -1595,6 +1719,32 @@
 			}
 			function okExportPopup() {
 				document.getElementById("export-data").classList.add("hide");
+			}
+
+			//TV logo: imported as an image embedded in the panel (no need to copy the file to /logos), reduced to 600 px
+			function importTvLogo(input) {
+				var file = input.files && input.files[0];
+				if (!file) { return; }
+				var reader = new FileReader();
+				reader.onload = function () {
+					var img = new Image();
+					img.onload = function () {
+						var max = 600;
+						var k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+						var w = Math.max(1, Math.round((img.naturalWidth || img.width) * k));
+						var h = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+						var canvas = document.createElement("canvas");
+						canvas.width = w; canvas.height = h;
+						canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+						$("#tvlogo-preview").attr("src", canvas.toDataURL("image/png")).change();
+						input.value = "";
+					};
+					img.src = reader.result;
+				};
+				reader.readAsDataURL(file);
+			}
+			function removeTvLogo() {
+				$("#tvlogo-preview").removeAttr("src").change();
 			}
 
 			//Load new logo image
@@ -2522,7 +2672,20 @@
 				var date_connector = $("#date-connector").val();
 				var date_accent = $("#date-accent-color").val() || "#D54141";
 
-				bc.postMessage({global_animation_time, global_active_time, global_inactive_time, alt_1_switch, alt_1_style, alt_1_name, alt_1_info, alt_1_name_size, alt_1_info_size , alt_1_name_transform, alt_1_info_transform, alt_1_name_weight, alt_1_info_weight, alt_1_name_color, alt_1_info_color, alt_1_style_color_1, alt_1_style_color_2, alt_1_logo_switch, alt_1_background_switch, alt_1_shadows, alt_1_align, alt_1_vpos, alt_1_size, alt_1_margin_h, alt_1_margin_v, alt_1_line_spacing, alt_1_font, alt_2_switch, alt_2_style, alt_2_name, alt_2_info, alt_2_name_size, alt_2_info_size , alt_2_name_transform, alt_2_info_transform, alt_2_name_weight, alt_2_info_weight, alt_2_name_color, alt_2_info_color, alt_2_style_color_1, alt_2_style_color_2, alt_2_logo_switch, alt_2_background_switch, alt_2_shadows, alt_2_align, alt_2_vpos, alt_2_size, alt_2_margin_h, alt_2_margin_v, alt_2_line_spacing, alt_2_font, alt_1_animation_time, alt_1_active_time, alt_1_inactive_time, alt_2_animation_time, alt_2_active_time, alt_2_inactive_time, alt_1_logo_image, alt_2_logo_image, global_oneshot, alt_1_oneshot, alt_2_oneshot, alt_1_logo_size, alt_1_shadow_amount, alt_1_corners, alt_1_border_switch, alt_1_border_thickness_amount, alt_1_style_color_3, alt_1_style_color_4, alt_2_logo_size, alt_2_shadow_amount, alt_2_corners, alt_2_border_switch, alt_2_border_thickness_amount, alt_2_style_color_3, alt_2_style_color_4, alt_1_preview, alt_2_preview, date_switch, date_size, date_font, date_color, date_background_color, date_position, date_margin_h, date_margin_v, alt_1_fx_in, alt_1_fx_out, alt_2_fx_in, alt_2_fx_out, date_layout, date_format, date_label, date_connector, date_accent});
+				// TV logo (station bug) settings
+				var tvlogo_switch = document.getElementById("tvlogo-switch") && document.getElementById("tvlogo-switch").checked ? "true" : "false";
+				var tvlogo_image = $("#tvlogo-preview").attr("src") || "";
+				var tvlogo_pos = $("input[name=tvlogo-pos]:checked").val() || "top-right";
+				var tvlogo_size = parseFloat($("#tvlogo-size").val()); if (isNaN(tvlogo_size)) { tvlogo_size = 8; }
+				var tvlogo_opacity = parseFloat($("#tvlogo-opacity").val()); if (isNaN(tvlogo_opacity)) { tvlogo_opacity = 100; }
+				var tvlogo_margin_h = parseFloat($("#tvlogo-margin-h").val()); if (isNaN(tvlogo_margin_h)) { tvlogo_margin_h = 3; }
+				var tvlogo_margin_v = parseFloat($("#tvlogo-margin-v").val()); if (isNaN(tvlogo_margin_v)) { tvlogo_margin_v = 3; }
+				var tvlogo_fx_in = $("#tvlogo-fx-in").val() || "fade";
+				var tvlogo_fx_out = $("#tvlogo-fx-out").val() || "fade";
+				var tvlogo_time = parseFloat($("#tvlogo-time").val()); if (isNaN(tvlogo_time)) { tvlogo_time = 0.8; }
+				var tvlogo_hide = document.getElementById("tvlogo-hide-on-title") && document.getElementById("tvlogo-hide-on-title").checked ? "true" : "false";
+
+				bc.postMessage({global_animation_time, global_active_time, global_inactive_time, alt_1_switch, alt_1_style, alt_1_name, alt_1_info, alt_1_name_size, alt_1_info_size , alt_1_name_transform, alt_1_info_transform, alt_1_name_weight, alt_1_info_weight, alt_1_name_color, alt_1_info_color, alt_1_style_color_1, alt_1_style_color_2, alt_1_logo_switch, alt_1_background_switch, alt_1_shadows, alt_1_align, alt_1_vpos, alt_1_size, alt_1_margin_h, alt_1_margin_v, alt_1_line_spacing, alt_1_font, alt_2_switch, alt_2_style, alt_2_name, alt_2_info, alt_2_name_size, alt_2_info_size , alt_2_name_transform, alt_2_info_transform, alt_2_name_weight, alt_2_info_weight, alt_2_name_color, alt_2_info_color, alt_2_style_color_1, alt_2_style_color_2, alt_2_logo_switch, alt_2_background_switch, alt_2_shadows, alt_2_align, alt_2_vpos, alt_2_size, alt_2_margin_h, alt_2_margin_v, alt_2_line_spacing, alt_2_font, alt_1_animation_time, alt_1_active_time, alt_1_inactive_time, alt_2_animation_time, alt_2_active_time, alt_2_inactive_time, alt_1_logo_image, alt_2_logo_image, global_oneshot, alt_1_oneshot, alt_2_oneshot, alt_1_logo_size, alt_1_shadow_amount, alt_1_corners, alt_1_border_switch, alt_1_border_thickness_amount, alt_1_style_color_3, alt_1_style_color_4, alt_2_logo_size, alt_2_shadow_amount, alt_2_corners, alt_2_border_switch, alt_2_border_thickness_amount, alt_2_style_color_3, alt_2_style_color_4, alt_1_preview, alt_2_preview, date_switch, date_size, date_font, date_color, date_background_color, date_position, date_margin_h, date_margin_v, alt_1_fx_in, alt_1_fx_out, alt_2_fx_in, alt_2_fx_out, date_layout, date_format, date_label, date_connector, date_accent, tvlogo_switch, tvlogo_image, tvlogo_pos, tvlogo_size, tvlogo_opacity, tvlogo_margin_h, tvlogo_margin_v, tvlogo_fx_in, tvlogo_fx_out, tvlogo_time, tvlogo_hide});
 			}
 
 			//Send New Fonts to source

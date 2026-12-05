@@ -191,7 +191,8 @@ body.browser-source.lower-thirds{
 }
 /* Date panel: its header is absolutely positioned, so without this the 20px
    margin of .hidable collapses through the panel and the header overlaps the first row */
-#date-config-content {
+#date-config-content,
+#tvlogo-config-content {
   display: flow-root;
 }
 #alt-1-config-content > .accordion > i.fas,
@@ -1708,7 +1709,8 @@ Chaque bloc est une carte avec sa couleur d'accent (--card-accent).
 #alt-main-config-content,
 #alt-1-config-content,
 #alt-2-config-content,
-#date-config-content {
+#date-config-content,
+#tvlogo-config-content {
   --card-accent: #2196F3;
   --card-pad-x: 12px;
   position: relative;
@@ -1724,6 +1726,7 @@ Chaque bloc est une carte avec sa couleur d'accent (--card-accent).
 #alt-1-config-content    { --card-accent: #2196F3; }
 #alt-2-config-content    { --card-accent: #a46bff; }
 #date-config-content     { --card-accent: #ffb020; }
+#tvlogo-config-content   { --card-accent: #2dd4bf; }
 
 #alt-main-config-content.active,
 #alt-1-config-content.active,
@@ -1785,7 +1788,8 @@ Chaque bloc est une carte avec sa couleur d'accent (--card-accent).
   font-size: 11px;
   font-weight: 800;
 }
-#date-config-content .alt-number-icon {
+#date-config-content .alt-number-icon,
+#tvlogo-config-content .alt-number-icon {
   background: none;
   font-size: 15px;
   line-height: 18px;
@@ -1916,7 +1920,7 @@ select#alt-1-font, select#alt-2-font, #date-font { flex: 1 1 auto; width: auto; 
 /* Dock étroit (≈ 330px) : on resserre les marges pour que tout tienne comme avant */
 @media (max-width: 420px) {
   .static-panel-top { margin: 4px 2px; }
-  #alt-main-config-content, #alt-1-config-content, #alt-2-config-content, #date-config-content { --card-pad-x: 6px; }
+  #alt-main-config-content, #alt-1-config-content, #alt-2-config-content, #date-config-content, #tvlogo-config-content { --card-pad-x: 6px; }
   .font-config.group, .fx-config.group + .fx-config.group, .date-text-field.narrow { margin-left: 6px; }
   .logo-container { width: 88px; }
   .pos-grid { grid-template-columns: repeat(3, 16px); grid-template-rows: repeat(3, 8px); padding: 3px; margin: 0 2px; }
@@ -1925,4 +1929,41 @@ select#alt-1-font, select#alt-2-font, #date-font { flex: 1 1 auto; width: auto; 
   #date-config-content .grid-row > div:has(> input[data-jscolor]) + div { margin-left: 8px; }
   .fx-config.group .tool-tittle, .date-text-field .tool-tittle { min-width: 0; }
   .fx-config.group, .date-text-field { gap: 4px; }
+}
+
+/* Bloc Logo TV */
+.tvlogo-import-row { height: auto; align-items: stretch; gap: 10px; }
+.tvlogo-thumb {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 56px;
+  border-radius: 6px;
+  background: repeating-conic-gradient(#2a292a 0% 25%, #1f1e1f 0% 50%) 50% / 12px 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tvlogo-thumb:hover { border-color: var(--card-accent); }
+.tvlogo-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tvlogo-thumb img:not([src]) { display: none; }
+.tvlogo-thumb .tvlogo-thumb-empty { position: absolute; font-size: 22px; font-weight: 300; color: #8a8f98; }
+.tvlogo-thumb img[src] ~ .tvlogo-thumb-empty { display: none; }
+.tvlogo-actions { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tvlogo-actions .tvlogo-btn { text-transform: none; width: auto; margin: 0; height: 25px; line-height: 25px; border-radius: 5px; font-size: 11px; background: rgba(255, 255, 255, 0.08); }
+.tvlogo-actions .tvlogo-btn:first-child { background: var(--card-accent); color: #08141a; }
+.tvlogo-actions .tvlogo-btn:hover { filter: brightness(1.15); }
+.tvlogo-field { display: inline-flex; align-items: center; gap: 6px; }
+.tvlogo-field .tool-tittle { margin: 0; }
+.tvlogo-check-row { height: auto; }
+.tvlogo-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: #cfd3da; }
+.tvlogo-check input { display: inline-block; width: 15px; height: 15px; margin: 0; padding: 0; flex: none; accent-color: var(--card-accent); }
+.tvlogo-pos-grid { grid-template-columns: repeat(3, 20px); grid-template-rows: repeat(3, 10px); }
+.tvlogo-pos-row, #tvlogo-config-content .pos-row { gap: 6px; flex-wrap: wrap; }
+@media (max-width: 420px) {
+  .tvlogo-pos-grid { grid-template-columns: repeat(3, 16px); grid-template-rows: repeat(3, 8px); }
+  .tvlogo-field .tool-tittle { display: none; }
 }

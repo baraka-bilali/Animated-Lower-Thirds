@@ -51,6 +51,10 @@
 		<div id="date-display" class="date-overlay date-pos-bottom-right hide-anim">
 			<div id="date-text"></div>
 		</div>
+		<!--TV logo (station bug) - coin choisi dans le panneau-->
+		<div id="tv-logo" class="tvlogo-overlay tvlogo-pos-top-right hide-anim">
+			<img id="tv-logo-image" src="//:0" />
+		</div>
 		</div><!--/#stage-->
 
 	 <script type="text/javascript">
@@ -282,7 +286,83 @@
 			}
 		}
 
+		//TV logo : disparaît quand un titre est affiché (animation d'entrée) et revient un peu après le début de sa sortie
+		const tv = { cfg: null, busy: { "lower-third-1": false, "lower-third-2": false }, timers: {}, visible: false, hideTimer: null, image: null };
+
+		function tvWanted() {
+			if (!tv.cfg || tv.cfg.switch != "true" || !tv.cfg.image || mode == "preview") { return false; }
+			if (tv.cfg.hide == "true" && (tv.busy["lower-third-1"] || tv.busy["lower-third-2"])) { return false; }
+			return true;
+		}
+
+		//Montre ou cache le logo avec sa transition (rien ne se passe si l'état ne change pas)
+		function tvSync() {
+			const el = document.getElementById("tv-logo");
+			if (!el) { return; }
+			const want = tvWanted();
+			if (want === tv.visible) { return; }
+			tv.visible = want;
+			clearTimeout(tv.hideTimer);
+			const dur = tv.cfg ? tv.cfg.time * 1000 : 800;
+			if (want) {
+				el.classList.remove("hide-anim", "tvlogo-out");
+				void el.offsetWidth;
+				el.classList.add("tvlogo-in");
+			} else {
+				el.classList.remove("tvlogo-in");
+				void el.offsetWidth;
+				el.classList.add("tvlogo-out");
+				tv.hideTimer = setTimeout(function () { el.classList.add("hide-anim"); el.classList.remove("tvlogo-out"); }, dur + 50);
+			}
+		}
+
+		//Un titre entre (busy tout de suite) ou sort (libéré après ~60 % de son animation de sortie)
+		function titleOnAir(id, on) {
+			if (!(id in tv.busy)) { return; }
+			clearTimeout(tv.timers[id]);
+			if (on) {
+				tv.busy[id] = true;
+				tvSync();
+			} else if (tv.busy[id]) {
+				const t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--" + id.replace("lower-third-", "alt-") + "-animation-time")) || 1;
+				tv.timers[id] = setTimeout(function () { tv.busy[id] = false; tvSync(); }, t * 600);
+			}
+		}
+
+		function applyTvLogo(d) {
+			const el = document.getElementById("tv-logo");
+			if (!el) { return; }
+			const FX = ["fade", "slide", "zoom", "rise", "drop", "blur", "bounce", "wipe", "flip"];
+			const POS = ["top-left", "top-right", "bottom-left", "bottom-right"];
+			const num = (v, def) => { v = Number(v); return isNaN(v) ? def : v; };
+			tv.cfg = {
+				switch: d.tvlogo_switch || "false",
+				image: d.tvlogo_image || "",
+				hide: d.tvlogo_hide === undefined ? "true" : d.tvlogo_hide,
+				time: Math.min(3, Math.max(0.2, num(d.tvlogo_time, 0.8)))
+			};
+			const pos = POS.includes(d.tvlogo_pos) ? d.tvlogo_pos : "top-right";
+			POS.forEach(p => el.classList.toggle("tvlogo-pos-" + p, p === pos));
+			const fxIn = FX.includes(d.tvlogo_fx_in) ? d.tvlogo_fx_in : "fade";
+			const fxOut = FX.includes(d.tvlogo_fx_out) ? d.tvlogo_fx_out : "fade";
+			el.style.setProperty("--tv-in", "tv-" + fxIn);
+			el.style.setProperty("--tv-out", "tv-" + fxOut);
+			el.classList.toggle("tvlogo-bounce", fxIn == "bounce");
+			const root = document.documentElement;
+			root.style.setProperty("--tvlogo-time", tv.cfg.time + "s");
+			root.style.setProperty("--tvlogo-size", (Math.min(40, Math.max(2, num(d.tvlogo_size, 8))) * 19.2) + "px");
+			root.style.setProperty("--tvlogo-opacity", Math.min(100, Math.max(10, num(d.tvlogo_opacity, 100))) / 100);
+			root.style.setProperty("--tvlogo-margin-h", num(d.tvlogo_margin_h, 3) + "rem");
+			root.style.setProperty("--tvlogo-margin-v", num(d.tvlogo_margin_v, 3) + "rem");
+			if (tv.image !== tv.cfg.image) {
+				tv.image = tv.cfg.image;
+				document.getElementById("tv-logo-image").src = tv.image || "//:0";
+			}
+			tvSync();
+		}
+
 		function animationIn(animation) {
+			titleOnAir(animation, true);
 			const elementAnim = document.getElementById(animation);
 			elementAnim.classList.remove("animation-out");
 			void elementAnim.offsetWidth;
@@ -290,6 +370,7 @@
 		}
 
 		function animationOut(animation) {
+			titleOnAir(animation, false);
 			const elementAnim = document.getElementById(animation);
 			elementAnim.classList.remove("animation-in");
 			void elementAnim.offsetWidth;
@@ -567,6 +648,9 @@
 				if (!isNaN(date_margin_h) && received_data.date_margin_h !== undefined) dateRoot.style.setProperty('--date-margin-h', date_margin_h + "rem");
 				if (!isNaN(date_margin_v) && received_data.date_margin_v !== undefined) dateRoot.style.setProperty('--date-margin-v', date_margin_v + "rem");
 			}
+
+			//TV logo (station bug)
+			applyTvLogo(received_data);
 
 			//Use the global oneshot setting if oneshot switch is off or inactive field is empty
 			alt_1_oneshot = received_data.alt_1_oneshot || (global_oneshot && !received_data.alt_1_inactive_time);
